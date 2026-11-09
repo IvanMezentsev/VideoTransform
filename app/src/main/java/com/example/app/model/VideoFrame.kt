@@ -19,7 +19,7 @@ data class GroundTruth(
     }
 }
 
-/** Owns pixels. The consumer must close this frame after processing, including on cancellation. */
+/** Owns pixels. Owners must close it; reception callbacks only borrow it until they return. */
 class VideoFrame(val pixels: Mat, val metadata: FrameMetadata) : AutoCloseable {
     override fun close() = pixels.release()
 }
