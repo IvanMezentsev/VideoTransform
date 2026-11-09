@@ -72,9 +72,55 @@ Readers check readiness before allocating Mats. Network/local output uses CV_8UC
 Frames returned by readers are borrowed; processor output Mats are owned by callers
 and must be released. GroundTruth.homography maps source pixels to reference pixels.
 
-Define S1–S6 datasets and adaptive selection separately. Metric algorithms and live
-resource sampling remain extension points. Define alignment, color space, intensity
-range, SSIM window and sampling intervals before implementing evaluation.
+## Adaptive selection and geometric processing
+
+AdaptiveSelector accepts SelectionSettings and normalized SelectionInputs:
+robotSpeed, frameChange and systemLoad in [0,1]. These must come from measured
+telemetry/metrics; the selector does not sample hardware or estimate optical motion.
+Manual mode honors the chosen transform and interpolation.
+Automatic mode uses max(speed, frameChange) for motion and max(load, motion*0.8)
+for pressure. Perspective enters at motion >= 0.60 and remains until motion < 0.45.
+Interpolation: pressure >= 0.90 Nearest, >= 0.70 Bilinear, >= 0.40 Bicubic, else Lanczos4.
+Recovery has 0.05 hysteresis. These are initial research heuristics, not calibrated
+optimal thresholds. Required perspective is preserved under load.
+Only caller-supplied candidate matrices can be selected; unavailable manual or
+required perspective matrices fail explicitly. If only one valid geometry is supplied,
+automatic selection uses it.
+
+AdaptiveProcessingPipeline serializes frames, stores settings in StateFlow, and retains
+the last successful decision for hysteresis. Call reset() when changing source sessions.
+Configuration changes apply on the next frame and reset decision history.
+The screen's automatic/manual controls configure the activity's pipeline instance.
+Reception and live preview are still separate; automatic inputs are not fabricated.
+
+GeometricProcessor accepts caller-owned 2x3 affine or 3x3 perspective matrices
+(CV_32F/CV_64F) and an output size. All native validation and warping runs on
+Dispatchers.IO. It checks dimensions, finite coefficients, image depth and nonsingular
+matrices. Output pixels outside the source are filled with zero. Native exceptions
+and coroutine cancellation propagate; undelivered output is released, including
+cancellation while returning from IO. Native warp calls cannot be interrupted mid-call.
+
+Example inside repository.collectFrames, with matrices held alive by the caller:
+
+```kotlin
+pipeline.process(
+    source = frame.pixels,
+    affineMatrix = affine,
+    homography = homography,
+    outputSize = frame.pixels.size(),
+    inputs = measuredInputs
+).use { result ->
+    // result.pixels is borrowed here; result.decision records the selected method.
+    // Await downstream use here or clone pixels before retaining them.
+}
+```
+
+ProcessedFrame owns its output and closes it. Neither pipeline nor processor releases
+the input frame or caller's candidate matrices.
+
+Define S1–S6 datasets separately. Metric algorithms and live resource sampling remain
+extension points. Define alignment, color space, intensity range, SSIM window and
+sampling intervals before implementing evaluation.
 
 ## Validation
 

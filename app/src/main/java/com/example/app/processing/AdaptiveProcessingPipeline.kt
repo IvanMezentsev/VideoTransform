@@ -1,0 +1,68 @@
+package com.example.app.processing
+
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import org.opencv.core.Mat
+import org.opencv.core.Size
+
+/** Owns output pixels; close after use. Inputs remain borrowed. */
+class ProcessedFrame(val pixels: Mat, val decision: ProcessingDecision) : AutoCloseable {
+    override fun close() = pixels.release()
+}
+
+class AdaptiveProcessingPipeline(
+    private val processor: GeometricProcessor = GeometricProcessor(),
+    private val selector: AdaptiveSelector = AdaptiveSelector()
+) {
+    private val mutableSettings = MutableStateFlow(SelectionSettings())
+    val settings = mutableSettings.asStateFlow()
+    private val mutex = Mutex()
+    private var previous: ProcessingDecision? = null
+    private var previousSettings: SelectionSettings? = null
+
+    fun configure(settings: SelectionSettings) {
+        mutableSettings.value = settings
+    }
+
+    /** Clears hysteresis between source sessions; call before processing a new stream. */
+    suspend fun reset() = mutex.withLock {
+        previous = null
+        previousSettings = null
+    }
+
+    /**
+     * Supply only geometrically valid candidate matrices for this frame.
+     * Selector never invents or truncates a homography into an affine matrix.
+     * Configuration changes apply to the next frame. Processing is sequential.
+     */
+    suspend fun process(
+        source: Mat,
+        affineMatrix: Mat?,
+        homography: Mat?,
+        outputSize: Size,
+        inputs: SelectionInputs
+    ): ProcessedFrame = mutex.withLock {
+        val settings = mutableSettings.value
+        val decision = selector.select(
+            inputs.copy(affineAvailable = affineMatrix != null, perspectiveAvailable = homography != null),
+            settings,
+            previous.takeIf { settings == previousSettings }
+        )
+        val matrix = when (decision.transform) {
+            TransformType.AFFINE -> requireNotNull(affineMatrix)
+            TransformType.PERSPECTIVE -> requireNotNull(homography)
+        }
+        val pixels = processor.transform(source, matrix, outputSize, decision.transform, decision.interpolation)
+        try {
+            val result = ProcessedFrame(pixels, decision)
+            previous = decision
+            previousSettings = settings
+            result
+        } catch (error: Throwable) {
+            pixels.release()
+            throw error
+        }
+    }
+}
