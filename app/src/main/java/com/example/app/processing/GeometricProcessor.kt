@@ -21,6 +21,8 @@ enum class Interpolation(val openCvFlag: Int) {
 
 enum class TransformType { AFFINE, PERSPECTIVE }
 
+data class TimedTransformResult(val pixels: Mat, val processingTimeMs: Double)
+
 class GeometricProcessor {
     /**
      * Matrix maps source to destination, 2x3 affine or 3x3 homography.
@@ -34,7 +36,16 @@ class GeometricProcessor {
         outputSize: Size,
         type: TransformType,
         interpolation: Interpolation
-    ): Mat {
+    ): Mat = transformMeasured(source, matrix, outputSize, type, interpolation).pixels
+
+    /** processingTimeMs includes only the native warp call, excluding validation and dispatch. */
+    suspend fun transformMeasured(
+        source: Mat,
+        matrix: Mat,
+        outputSize: Size,
+        type: TransformType,
+        interpolation: Interpolation
+    ): TimedTransformResult {
         var destination: Mat? = null
         try {
             return withContext(Dispatchers.IO) {
@@ -49,6 +60,7 @@ class GeometricProcessor {
                 }) { "Output dimensions must be positive integers" }
                 validateMatrix(matrix, type)
                 val output = Mat().also { destination = it }
+                val startedNs = System.nanoTime()
                 when (type) {
                     TransformType.AFFINE -> Imgproc.warpAffine(
                         source, output, matrix, outputSize, interpolation.openCvFlag,
@@ -59,8 +71,9 @@ class GeometricProcessor {
                         Core.BORDER_CONSTANT, Scalar.all(0.0)
                     )
                 }
+                val durationMs = (System.nanoTime() - startedNs) / 1_000_000.0
                 currentCoroutineContext().ensureActive()
-                output
+                TimedTransformResult(output, durationMs)
             }
         } catch (error: Throwable) {
             destination?.release()

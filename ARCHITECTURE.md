@@ -7,7 +7,7 @@ Research packages in com.example.app are logical boundaries within :app.
 - data: cancellable MJPEG and local video readers, VideoSourceRepository.
 - model: frame IDs, microsecond timestamps, optional ground truth homography.
 - processing: OpenCV initialization, affine/perspective and four interpolation modes.
-- evaluation: quality and system resource metric contracts.
+- evaluation: grayscale quality metrics, process resource monitoring and per-frame CSV logging.
 - ui: Compose shell with S1–S6 selection. Reception is ready for wiring into a ViewModel;
   the existing screen does not start streaming automatically.
 
@@ -118,9 +118,69 @@ pipeline.process(
 ProcessedFrame owns its output and closes it. Neither pipeline nor processor releases
 the input frame or caller's candidate matrices.
 
-Define S1–S6 datasets separately. Metric algorithms and live resource sampling remain
-extension points. Define alignment, color space, intensity range, SSIM window and
-sampling intervals before implementing evaluation.
+## Evaluation, monitoring and experiment export
+
+ImageQualityMetrics.evaluate(reference, processed) runs on Dispatchers.Default.
+Inputs are borrowed, aligned, same dimensions/type and CV_8U grayscale/BGR/BGRA.
+No implicit resize or geometric alignment is performed. BGR/BGRA are converted to
+8-bit grayscale with OpenCV; alpha is ignored. Every metric uses these luminance
+values and the full image, including geometric black borders.
+
+MSE = mean((reference-processed)^2); PSNR = 10*log10(255^2/MSE), with +Infinity for
+zero MSE. AMBE = abs(mean(reference)-mean(processed)).
+SSIM is the simplified GLOBAL population-statistic variant with C1=(0.01*255)^2
+and C2=(0.03*255)^2. It is not local 11x11 Gaussian MSSIM and should be named
+ssim_global when comparing experiments. NCC is mean-centered Pearson correlation,
+with null for either zero-variance image. Temporary native Mats are released on
+success, failure and cancellation. Inputs are never modified or released.
+
+GeometricProcessor.transformMeasured measures System.nanoTime immediately around
+the native warp only, excluding validation, queueing, metrics, monitoring and logging.
+AdaptiveProcessingPipeline propagates this duration through ProcessedFrame.processingTimeMs.
+
+PerformanceMonitor runs on Dispatchers.IO and must be started before the frame loop.
+recordFrame(duration) counts a completed geometric transform once.
+FPS uses completions in the rolling interval (now-1s, now], with a warm-up of 250ms.
+Its wall time includes reception, evaluation and logging overhead between completions;
+it is not 1000/processing_time_ms.
+CPU uses process-wide elapsed CPU milliseconds divided by wall time and available
+processor count. The value is normalized to 0–100% of that capacity, updated no more
+often than every 250ms (null before the first complete interval). It includes other
+app threads and evaluation overhead and is not algorithm-only CPU utilization.
+RAM is Debug.MemoryInfo.totalPss*1024 bytes, including native memory; java_heap_bytes
+is Runtime.totalMemory-freeMemory, which excludes native OpenCV allocations.
+Sampling itself has overhead and runs once per recorded frame.
+
+ExperimentLogger writes UTF-8 CSV to a new file, typically under
+File(context.filesDir, "experiments"). It refuses to overwrite existing experiments.
+A mutex serializes rows; every append closes its writer. Missing values are empty;
+perfect-match PSNR is the literal Infinity. Decimal dots are locale-independent.
+Columns carry units and variant names. Exceptions from disk writes propagate.
+Files can be retrieved through Android Studio Device Explorer; no storage permission
+is needed for app-private files. One logger file corresponds to one source session,
+because frame IDs may restart when switching sources.
+
+EvaluationRecorder connects processed frames, quality, monitoring and logging.
+Call start() before collection. record() takes borrowed frames and returns an
+ExperimentRecord. With no reference, quality remains null. With a reference, IDs
+must match metadata.groundTruth.referenceFrameId, or metadata.frameId if absent.
+Caller must additionally guarantee matching source session, timeline and target
+geometry; an unwarped original is not an aligned reference for a transformed image.
+
+```kotlin
+val logger = ExperimentLogger(File(context.filesDir, "experiments"))
+val recorder = EvaluationRecorder(logger)
+recorder.start()
+// Within repository.collectFrames:
+pipeline.process(frame.pixels, affine, homography, targetSize, measuredInputs).use { result ->
+    val record = recorder.record(frame.metadata, scenario, result, alignedReferenceFrame)
+    // Publish record to UI state; it contains no native Mats.
+}
+```
+
+The UI/live reception loop is still separate; creating these components does not
+start streaming or logging automatically. S1–S6 dataset protocols and measurement
+threshold calibration remain research tasks.
 
 ## Validation
 

@@ -8,7 +8,11 @@ import org.opencv.core.Mat
 import org.opencv.core.Size
 
 /** Owns output pixels; close after use. Inputs remain borrowed. */
-class ProcessedFrame(val pixels: Mat, val decision: ProcessingDecision) : AutoCloseable {
+class ProcessedFrame(
+    val pixels: Mat,
+    val decision: ProcessingDecision,
+    val processingTimeMs: Double
+) : AutoCloseable {
     override fun close() = pixels.release()
 }
 
@@ -54,9 +58,10 @@ class AdaptiveProcessingPipeline(
             TransformType.AFFINE -> requireNotNull(affineMatrix)
             TransformType.PERSPECTIVE -> requireNotNull(homography)
         }
-        val pixels = processor.transform(source, matrix, outputSize, decision.transform, decision.interpolation)
+        val measured = processor.transformMeasured(source, matrix, outputSize, decision.transform, decision.interpolation)
+        val pixels = measured.pixels
         try {
-            val result = ProcessedFrame(pixels, decision)
+            val result = ProcessedFrame(pixels, decision, measured.processingTimeMs)
             previous = decision
             previousSettings = settings
             result
