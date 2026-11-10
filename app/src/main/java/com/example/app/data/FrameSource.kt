@@ -7,14 +7,16 @@ import java.util.concurrent.TimeUnit
 
 sealed interface VideoSource {
     data class HttpMjpeg(
-        val url: String = "http://10.0.2.2:5050/video_feed/S2"
+        val url: String = "http://192.168.0.104:5050/video_feed/S2"
     ) : VideoSource {
         companion object {
             fun forScenario(scenario: ExperimentScenario) =
-                HttpMjpeg("http://10.0.2.2:5050/video_feed/${scenario.name}")
+                HttpMjpeg("http://192.168.0.104:5050/video_feed/${scenario.name}")
         }
     }
     data class Asset(val path: String, val realtime: Boolean = true) : VideoSource
+    /** A content URI granted through the Android document picker. */
+    data class Document(val uri: String, val realtime: Boolean = true) : VideoSource
     /** Absolute path to an app-readable file, including context.filesDir. */
     data class LocalFile(val path: String, val realtime: Boolean = true) : VideoSource
 }

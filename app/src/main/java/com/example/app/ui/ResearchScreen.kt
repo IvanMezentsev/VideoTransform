@@ -1,98 +1,274 @@
 package com.example.app.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.example.app.model.ExperimentScenario
 import com.example.app.processing.Interpolation
+import com.example.app.processing.OpenCvRuntime
 import com.example.app.processing.SelectionMode
 import com.example.app.processing.SelectionSettings
 import com.example.app.processing.TransformType
+import java.util.Locale
 
 @Composable
 fun ResearchScreen(
-    openCvReady: Boolean,
-    onSettingsChange: (SelectionSettings) -> Unit = {}
+    state: DashboardState,
+    onConfig: (DashboardConfig) -> Unit,
+    onScenario: (ExperimentScenario) -> Unit,
+    onAlgorithms: (SelectionSettings) -> Unit,
+    onSpeed: (Float) -> Unit,
+    onRun: () -> Unit,
+    onSave: () -> Unit,
+    onPickFile: () -> Unit = {}
 ) {
-    var selected by rememberSaveable { mutableStateOf(ExperimentScenario.S1) }
-    var mode by rememberSaveable { mutableStateOf(SelectionMode.AUTOMATIC) }
-    var transform by rememberSaveable { mutableStateOf(TransformType.AFFINE) }
-    var interpolation by rememberSaveable { mutableStateOf(Interpolation.BILINEAR) }
-    LaunchedEffect(mode, transform, interpolation, onSettingsChange) {
-        onSettingsChange(SelectionSettings(mode, transform, interpolation))
-    }
-    Scaffold(modifier = Modifier.fillMaxSize()) { insets ->
-        Column(
-            modifier = Modifier.padding(insets).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+    Scaffold { insets ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(insets).testTag("Dashboard"),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Геометричні перетворення відео", style = MaterialTheme.typography.headlineSmall)
-            Text(if (openCvReady) "OpenCV: готовий" else "OpenCV: помилка ініціалізації")
-            Text("Сценарій дослідження")
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ExperimentScenario.entries.forEach { scenario ->
-                    FilterChip(
-                        selected = selected == scenario,
-                        onClick = { selected = scenario },
-                        label = { Text(scenario.name) }
-                    )
+            item {
+                Column(Modifier.widthIn(max = 960.dp).fillMaxWidth()) {
+                    Text("VIDEO TRANSFORM LAB", style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary)
+                    Text("Панель дослідження", style = MaterialTheme.typography.headlineMedium)
+                    Text(state.status, style = MaterialTheme.typography.bodyMedium)
                 }
             }
-            Text("Режим обробки")
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SelectionMode.entries.forEach { option ->
-                    FilterChip(
-                        selected = mode == option,
-                        onClick = { mode = option },
-                        label = { Text(if (option == SelectionMode.AUTOMATIC) "Автоматичний" else "Ручний") }
-                    )
+            item {
+                Card(Modifier.widthIn(max = 960.dp).fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
+                    Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color(0xFF101822)),
+                        contentAlignment = Alignment.Center) {
+                        val bitmap = state.frame?.bitmap
+                        if (bitmap != null) {
+                            Image(
+                                bitmap = bitmap.asImageBitmap(),
+                                contentDescription = "Оброблений кадр ${state.frame.record.frameId}",
+                                modifier = Modifier.fillMaxSize().testTag("VideoPreview"),
+                                contentScale = ContentScale.Fit
+                            )
+                        } else {
+                            Text("Відеоперегляд\nОберіть джерело та натисніть «Запустити»",
+                                color = Color.White, modifier = Modifier.padding(24.dp))
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth().padding(12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(state.config.scenario.name, style = MaterialTheme.typography.labelLarge)
+                        Text(state.frame?.let { "Кадр ${it.record.frameId} · ${it.count} оброблено" } ?: "Очікування кадрів")
+                    }
                 }
             }
-            Text("Геометрія")
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TransformType.entries.forEach { option ->
-                    FilterChip(
-                        selected = transform == option,
-                        enabled = mode == SelectionMode.MANUAL,
-                        onClick = { transform = option },
-                        label = { Text(if (option == TransformType.AFFINE) "Афінна" else "Гомографія") }
-                    )
+            item {
+                Row(Modifier.widthIn(max = 960.dp).fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Button(onClick = onRun, enabled = OpenCvRuntime.isReady,
+                        modifier = Modifier.weight(1f).testTag("RunButton")) {
+                        Text(if (state.requested) "Зупинити" else "Запустити")
+                    }
+                    OutlinedButton(onClick = onSave,
+                        enabled = state.frame != null && !state.saving,
+                        modifier = Modifier.weight(1f).testTag("SaveButton")) {
+                        Text(if (state.saving) "Збереження…" else "Зберегти лог експерименту")
+                    }
                 }
             }
-            Text("Інтерполяція")
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Interpolation.entries.forEach { option ->
-                    FilterChip(
-                        selected = interpolation == option,
-                        enabled = mode == SelectionMode.MANUAL,
-                        onClick = { interpolation = option },
-                        label = { Text(option.name) }
-                    )
+            state.error?.let { error ->
+                item {
+                    Text(error, color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.widthIn(max = 960.dp).fillMaxWidth().testTag("DashboardError"))
                 }
             }
-            if (mode == SelectionMode.AUTOMATIC) {
-                Text("Автовибір застосовується під час обробки кадрів за виміряними вхідними параметрами.")
+            state.savedPath?.let { path ->
+                item { Text("CSV збережено:\n$path\nПоруч збережено опис протоколу.",
+                    modifier = Modifier.widthIn(max = 960.dp).fillMaxWidth().testTag("SavedPath")) }
             }
-            Text("Відео: джерело ще не підключено")
-            Text("MSE / PSNR / SSIM / AMBE / NCC: —")
-            Text("CPU / RAM / FPS: —")
-            Text("Обрано ${selected.name}. Протокол сценарію ще не налаштовано.")
+            item { Telemetry(state.frame, state.config.compareLanczos) }
+            item { SourceControls(state.config, onConfig, onScenario, onPickFile) }
+            item { AlgorithmControls(state.controls, onAlgorithms, onSpeed) }
+            item { GeometryControls(state.config, onConfig) }
         }
     }
+}
+
+@Composable
+private fun Panel(title: String, content: @Composable ColumnScope.() -> Unit) {
+    OutlinedCard(Modifier.widthIn(max = 960.dp).fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            content()
+        }
+    }
+}
+
+@Composable
+private fun Telemetry(frame: DashboardFrame?, comparison: Boolean) {
+    val record = frame?.record
+    val resources = record?.resources
+    val quality = record?.quality
+    Panel("Телеметрія наживо") {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Metric("FPS", number(resources?.fps, 1))
+            Metric("Processing time", "${number(record?.processingTimeMs)} ms")
+            Metric("RAM · PSS", "${number(resources?.processRamBytes?.div(1024.0 * 1024), 1)} MiB")
+            Metric("CPU · процес", "${number(resources?.processCpuPercent, 1)} %")
+        }
+        HorizontalDivider()
+        Text(if (comparison) "Порівняння: базовий Lanczos4 тієї самої геометрії; не незалежний Ground Truth."
+            else "Еталон не підключено — метрики якості відсутні.",
+            style = MaterialTheme.typography.bodySmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Metric("MSE", number(quality?.mse, 4))
+            Metric("PSNR", "${number(quality?.psnr)} dB")
+            Metric("SSIM · global", number(quality?.ssim, 4))
+            Metric("AMBE", number(quality?.ambe, 4))
+            Metric("NCC", number(quality?.ncc, 4))
+        }
+        record?.let {
+            Text("${it.transform.displayName()} · ${it.interpolation.displayName()}",
+                style = MaterialTheme.typography.labelLarge)
+            Text("Зміна кадру: ${number(frame.frameChange, 3)} · timestamp: ${it.timestampUs} µs",
+                style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun Metric(label: String, value: String) {
+    Column(Modifier.widthIn(min = 100.dp)) {
+        Text(label, style = MaterialTheme.typography.labelMedium)
+        Text(value, style = MaterialTheme.typography.titleMedium, fontFamily = FontFamily.Monospace)
+    }
+}
+
+@Composable
+private fun SourceControls(
+    config: DashboardConfig,
+    onConfig: (DashboardConfig) -> Unit,
+    onScenario: (ExperimentScenario) -> Unit,
+    onPickFile: () -> Unit
+) {
+    Panel("Джерело та сценарій") {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SourceChoice.entries.forEach { source ->
+                FilterChip(selected = config.source == source,
+                    onClick = { onConfig(config.copy(source = source)) },
+                    label = { Text(if (source == SourceChoice.NETWORK) "Мережа" else "Файл") },
+                    modifier = Modifier.testTag("Source.${source.name}"))
+            }
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ExperimentScenario.entries.forEach { scenario ->
+                FilterChip(selected = config.scenario == scenario,
+                    onClick = { onScenario(scenario) }, label = { Text(scenario.name) })
+            }
+        }
+        if (config.source == SourceChoice.NETWORK) {
+            Text(com.example.app.data.VideoSource.HttpMjpeg.forScenario(config.scenario).url,
+                style = MaterialTheme.typography.bodySmall)
+        } else {
+            OutlinedButton(onClick = onPickFile, modifier = Modifier.testTag("PickVideoFile")) {
+                Text("Вибрати файл")
+            }
+            Text(
+                if (config.fileUri == null) "Демо: ${config.demoAsset}"
+                else "Власний файл: ${config.fileName ?: "Відеофайл"}",
+                style = MaterialTheme.typography.bodySmall
+            )
+            Text("S1–S6 обирають деморолик. Або виберіть власне відео з телефону та натисніть «Запустити».",
+                style = MaterialTheme.typography.bodySmall)
+        }
+        Text("Зміна джерела або сценарію відкриває новий експеримент.",
+            style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@Composable
+private fun AlgorithmControls(
+    controls: LiveControls,
+    onAlgorithms: (SelectionSettings) -> Unit,
+    onSpeed: (Float) -> Unit
+) {
+    val settings = controls.settings
+    Panel("Алгоритми") {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SelectionMode.entries.forEach { mode ->
+                FilterChip(selected = settings.mode == mode,
+                    onClick = { onAlgorithms(settings.copy(mode = mode)) },
+                    label = { Text(if (mode == SelectionMode.AUTOMATIC) "Адаптивний" else "Ручний") })
+            }
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TransformType.entries.forEach { type ->
+                FilterChip(selected = settings.manualTransform == type,
+                    enabled = settings.mode == SelectionMode.MANUAL,
+                    onClick = { onAlgorithms(settings.copy(manualTransform = type)) },
+                    label = { Text(type.displayName()) })
+            }
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Interpolation.entries.forEach { interpolation ->
+                FilterChip(selected = settings.manualInterpolation == interpolation,
+                    enabled = settings.mode == SelectionMode.MANUAL,
+                    onClick = { onAlgorithms(settings.copy(manualInterpolation = interpolation)) },
+                    label = { Text(interpolation.displayName()) })
+            }
+        }
+        Text("Швидкість робота · заданий параметр: ${number(controls.robotSpeed.toDouble(), 2)}")
+        Slider(value = controls.robotSpeed, onValueChange = onSpeed, valueRange = 0f..1f)
+        Text("Автовибір враховує зміни кадру та CPU. Швидкість задається вручну в межах 0–1.",
+            style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@Composable
+private fun GeometryControls(config: DashboardConfig, onConfig: (DashboardConfig) -> Unit) {
+    var rotation by remember(config.rotationDegrees) { mutableFloatStateOf(config.rotationDegrees) }
+    var perspective by remember(config.perspective) { mutableFloatStateOf(config.perspective) }
+    Panel("Геометрія тесту") {
+        Text("Обертання: ${number(rotation.toDouble(), 1)}°")
+        Slider(value = rotation, onValueChange = { rotation = it }, valueRange = -30f..30f,
+            onValueChangeFinished = { onConfig(config.copy(rotationDegrees = rotation)) })
+        Text("Проєктивний коефіцієнт: ${number(perspective.toDouble(), 2)}")
+        Slider(value = perspective, onValueChange = { perspective = it }, valueRange = 0f..0.3f,
+            onValueChangeFinished = { onConfig(config.copy(perspective = perspective)) })
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Порівнювати з Lanczos4", modifier = Modifier.weight(1f))
+            Switch(checked = config.compareLanczos,
+                onCheckedChange = { onConfig(config.copy(compareLanczos = it)) })
+        }
+        Text("Матриці формуються з цих параметрів. Зміна геометрії починає новий експеримент.",
+            style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+internal fun number(value: Double?, digits: Int = 2): String = when {
+    value == null || value.isNaN() -> "—"
+    value == Double.POSITIVE_INFINITY -> "∞"
+    value == Double.NEGATIVE_INFINITY -> "−∞"
+    else -> String.format(Locale.US, "%.${digits}f", value)
+}
+
+private fun TransformType.displayName() = if (this == TransformType.AFFINE) "Афінне" else "Проєктивне"
+private fun Interpolation.displayName() = when (this) {
+    Interpolation.NEAREST -> "Nearest"
+    Interpolation.BILINEAR -> "Bilinear"
+    Interpolation.BICUBIC -> "Bicubic"
+    Interpolation.LANCZOS4 -> "Lanczos4"
 }

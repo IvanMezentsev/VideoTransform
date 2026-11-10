@@ -8,8 +8,7 @@ Research packages in com.example.app are logical boundaries within :app.
 - model: frame IDs, microsecond timestamps, optional ground truth homography.
 - processing: OpenCV initialization, affine/perspective and four interpolation modes.
 - evaluation: grayscale quality metrics, process resource monitoring and per-frame CSV logging.
-- ui: Compose shell with S1–S6 selection. Reception is ready for wiring into a ViewModel;
-  the existing screen does not start streaming automatically.
+- ui: Compose dashboard, lifecycle-owned ViewModel and complete reception/processing/evaluation sessions.
 
 ## Data reception
 
@@ -51,7 +50,7 @@ Network timestamps are monotonic arrival times relative to opening the stream,
 not server capture timestamps. IDs restart at zero for each source session.
 
 Put MP4s in app/src/main/assets/s1_video.mp4, etc., or supply app-readable absolute
-paths. No sample videos are bundled. Assets are copied cancellably to a unique cache
+paths. Six scenario demo videos are bundled in assets. Assets are copied cancellably to a unique cache
 file, including compressed assets; the file is deleted after the reader closes.
 MediaMetadataRetriever enumerates frames by index when frame-count metadata exists
 (API 28+). Those timestamps are estimated from duration/count and are not exact
@@ -90,8 +89,9 @@ automatic selection uses it.
 AdaptiveProcessingPipeline serializes frames, stores settings in StateFlow, and retains
 the last successful decision for hysteresis. Call reset() when changing source sessions.
 Configuration changes apply on the next frame and reset decision history.
-The screen's automatic/manual controls configure the activity's pipeline instance.
-Reception and live preview are still separate; automatic inputs are not fabricated.
+The dashboard's automatic/manual controls configure the active session on the next frame.
+Frame change is measured on 64x36 grayscale thumbnails; CPU is taken from the preceding
+resource sample. Robot speed is a normalized user input, explicitly labeled as such.
 
 GeometricProcessor accepts caller-owned 2x3 affine or 3x3 perspective matrices
 (CV_32F/CV_64F) and an output size. All native validation and warping runs on
@@ -178,14 +178,68 @@ pipeline.process(frame.pixels, affine, homography, targetSize, measuredInputs).u
 }
 ```
 
-The UI/live reception loop is still separate; creating these components does not
-start streaming or logging automatically. S1–S6 dataset protocols and measurement
-threshold calibration remain research tasks.
+## Dashboard integration
+
+MainActivity owns DashboardViewModel through ViewModelProvider and observes StateFlow
+with collectAsStateWithLifecycle. Start/stop is explicit. Going to the background
+cancels reception and closes native resources; returning starts a fresh session if
+running was requested. ViewModel retains control settings across activity recreation.
+
+DashboardSession connects VideoSourceRepository -> AdaptiveProcessingPipeline ->
+EvaluationRecorder -> bounded bitmap preview. Network/local reads, geometric work,
+reference rendering, logging and bitmap conversion run off the main thread.
+StateFlow holds the latest published frame only. Preview bitmaps are at most 960 pixels
+on their longest side, without changing full-resolution processing or metrics.
+Published bitmaps are immutable by convention and left to GC when no longer rendered;
+unpublished bitmaps are recycled. Native frame Mats are never passed into Compose.
+
+Network uses the selected scenario URL on 10.0.2.2:5050.
+The dashboard source choices are Мережа and Файл. File selection opens the Android
+OpenDocument picker filtered to video/*. The returned content URI is passed directly
+to MediaMetadataRetriever.setDataSource(context, uri) on Dispatchers.IO; no real
+filesystem path is inferred and no broad storage permission is requested.
+The app takes a persistable read grant when offered by the provider. Cancelling the
+picker preserves the existing selection. The chosen display name is queried on IO.
+The initial source is Файл with bundled demo S2 (assets/s2_video.mp4); no phone file
+selection is needed to start. In file mode S1–S6 select assets/s1_video.mp4 through
+assets/s6_video.mp4 and clear any custom URI. Selecting a phone video overrides the
+demo until another scenario is pressed. In network mode S1–S6 select the server URL.
+The UI labels the active input as Демо or Власний файл. No extra filename fields or
+per-asset buttons are shown. Read/decode failures are shown in the UI.
+The data module also retains LocalFile support for programmatic consumers.
+No independent reference datasets are bundled.
+
+The dashboard creates a centered rotation affine matrix and a homography with an
+additional x perspective term, configurable through geometry sliders. These are
+explicit test transformations, not estimates of camera/robot calibration. Releasing
+a geometry slider commits it and starts a new session; algorithm mode/interpolation
+and robot speed change live without reconnecting the source.
+A source, scenario, geometry or comparison change starts a fresh experiment file.
+
+Because independent Ground Truth is not present, the default comparison is explicitly
+LANCZOS4_SAME_GEOMETRY_BASELINE_NOT_GROUND_TRUTH: render the same source using the
+selected geometry with Lanczos4 and compare interpolation output to it.
+This reference and its protocol are labeled in the UI and exported metadata.
+Lanczos4 selected against that baseline correctly produces MSE=0 and PSNR=Infinity.
+Disabling comparison leaves all quality fields empty. This is not a geometric accuracy
+benchmark; independent aligned reference frames can still be supplied to EvaluationRecorder.
+
+Every frame is logged incrementally in an app-cache session CSV, avoiding an unbounded
+in-memory history. Save log snapshots all flushed rows under filesDir/experiments
+with a unique filename and copies a .protocol.json sidecar containing source,
+scenario, geometry and reference definition. Save and append share a mutex; no partial
+row is copied. A write/copy error appears in the dashboard.
+A stopped/completed session remains saveable. Starting another session discards its
+predecessor's temporary cache; saved exports remain. Session caches left by process
+death are ordinary evictable Android cache files. Use Device Explorer to retrieve exports.
+
+S1–S6 dataset protocols and threshold calibration remain research tasks.
 
 ## Validation
 
 Run .\gradlew.bat :app:assembleDebug :app:testDebugUnitTest.
-Unit tests cover multipart parsing, size limits, truncation, switching cancellation,
-stop and recovery after source failure.
+Unit tests cover multipart parsing, resource windows, CSV serialization, adaptive selection
+and dashboard configuration. Instrumented tests cover native geometry/quality, the full
+session-to-preview/CSV path with a controlled source, source errors and dashboard controls.
 On an emulator, start the Python server on port 5050 and collect S2, then switch
-to a bundled asset. Server and MP4 fixtures are required for this runtime check.
+to a video chosen from phone storage. Server and video fixtures are required for this runtime check.

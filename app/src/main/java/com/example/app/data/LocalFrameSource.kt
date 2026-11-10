@@ -3,6 +3,7 @@ package com.example.app.data
 import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
+import android.net.Uri
 import android.os.SystemClock
 import com.example.app.model.FrameMetadata
 import com.example.app.model.VideoFrame
@@ -23,35 +24,41 @@ class LocalFrameSource(context: Context) : FrameSource {
     private val appContext = context.applicationContext
 
     override suspend fun read(source: VideoSource, onFrame: suspend (VideoFrame) -> Unit) {
-        require(source is VideoSource.Asset || source is VideoSource.LocalFile)
+        require(source is VideoSource.Asset || source is VideoSource.LocalFile || source is VideoSource.Document)
         withContext(Dispatchers.IO) {
             check(OpenCvRuntime.isReady) { "OpenCV is unavailable" }
             var temporary: File? = null
             val retriever = MediaMetadataRetriever()
             try {
-                val file = when (source) {
-                    is VideoSource.Asset -> {
-                        File.createTempFile("video-source-", ".mp4", appContext.cacheDir).also { target ->
-                            temporary = target
-                            appContext.assets.open(source.path).use { input ->
-                                target.outputStream().use { output ->
-                                    val buffer = ByteArray(64 * 1024)
-                                    while (true) {
-                                        currentCoroutineContext().ensureActive()
-                                        val count = input.read(buffer)
-                                        if (count < 0) break
-                                        output.write(buffer, 0, count)
+                if (source is VideoSource.Document) {
+                    val uri = Uri.parse(source.uri)
+                    require(uri.scheme == "content") { "Expected a document content URI" }
+                    retriever.setDataSource(appContext, uri)
+                } else {
+                    val file = when (source) {
+                        is VideoSource.Asset -> {
+                            File.createTempFile("video-source-", ".mp4", appContext.cacheDir).also { target ->
+                                temporary = target
+                                appContext.assets.open(source.path).use { input ->
+                                    target.outputStream().use { output ->
+                                        val buffer = ByteArray(64 * 1024)
+                                        while (true) {
+                                            currentCoroutineContext().ensureActive()
+                                            val count = input.read(buffer)
+                                            if (count < 0) break
+                                            output.write(buffer, 0, count)
+                                        }
                                     }
                                 }
                             }
                         }
+                        is VideoSource.LocalFile -> File(source.path).also {
+                            require(it.isAbsolute && it.isFile) { "Expected an existing absolute video path" }
+                        }
+                        else -> error("Unsupported local source")
                     }
-                    is VideoSource.LocalFile -> File(source.path).also {
-                        require(it.isAbsolute && it.isFile) { "Expected an existing absolute video path" }
-                    }
-                    else -> error("Unsupported local source")
+                    FileInputStream(file).use { retriever.setDataSource(it.fd) }
                 }
-                FileInputStream(file).use { retriever.setDataSource(it.fd) }
                 val durationMs = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
                     ?.toLongOrNull()?.takeIf { it > 0 } ?: throw IOException("Video duration unavailable")
                 val frameCount = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_FRAME_COUNT)
@@ -63,6 +70,7 @@ class LocalFrameSource(context: Context) : FrameSource {
                 val realtime = when (source) {
                     is VideoSource.Asset -> source.realtime
                     is VideoSource.LocalFile -> source.realtime
+                    is VideoSource.Document -> source.realtime
                     else -> false
                 }
                 val originNs = SystemClock.elapsedRealtimeNanos()

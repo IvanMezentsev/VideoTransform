@@ -1,0 +1,52 @@
+package com.example.app.ui
+
+import android.graphics.Bitmap
+import com.example.app.data.VideoSource
+import com.example.app.evaluation.ExperimentRecord
+import com.example.app.model.ExperimentScenario
+import com.example.app.processing.SelectionSettings
+
+enum class SourceChoice { NETWORK, FILE }
+
+data class DashboardConfig(
+    val source: SourceChoice = SourceChoice.FILE,
+    val scenario: ExperimentScenario = ExperimentScenario.S2,
+    val fileUri: String? = null,
+    val fileName: String? = null,
+    val rotationDegrees: Float = 5f,
+    val perspective: Float = 0.08f,
+    val compareLanczos: Boolean = true
+) {
+    val demoAsset: String get() = "${scenario.name.lowercase()}_video.mp4"
+
+    fun selectDemo(scenario: ExperimentScenario): DashboardConfig =
+        copy(scenario = scenario, fileUri = null, fileName = null)
+
+    fun videoSource(): VideoSource = when (source) {
+        SourceChoice.NETWORK -> VideoSource.HttpMjpeg.forScenario(scenario)
+        SourceChoice.FILE -> fileUri?.let { VideoSource.Document(it) } ?: VideoSource.Asset(demoAsset)
+    }
+}
+
+data class LiveControls(
+    val settings: SelectionSettings = SelectionSettings(),
+    val robotSpeed: Float = 0f
+)
+
+data class DashboardFrame(
+    val bitmap: Bitmap,
+    val record: ExperimentRecord,
+    val count: Long,
+    val frameChange: Double
+)
+
+data class DashboardState(
+    val config: DashboardConfig = DashboardConfig(),
+    val controls: LiveControls = LiveControls(),
+    val frame: DashboardFrame? = null,
+    val requested: Boolean = false,
+    val status: String = "Готово до експерименту",
+    val error: String? = null,
+    val saving: Boolean = false,
+    val savedPath: String? = null
+)
