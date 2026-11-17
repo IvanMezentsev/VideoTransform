@@ -7,7 +7,8 @@ enum class SelectionMode { MANUAL, AUTOMATIC }
 data class SelectionSettings(
     val mode: SelectionMode = SelectionMode.AUTOMATIC,
     val manualTransform: TransformType = TransformType.AFFINE,
-    val manualInterpolation: Interpolation = Interpolation.BILINEAR
+    val manualInterpolation: Interpolation = Interpolation.BILINEAR,
+    val automaticMaxInterpolation: Interpolation = Interpolation.BILINEAR
 )
 
 /** Caller supplies measured, normalized values in [0,1], not raw m/s or CPU percentages. */
@@ -75,6 +76,8 @@ class AdaptiveSelector {
             candidate.ordinal > previous.interpolation.ordinal && pressure >= recoveryThreshold) {
             previous.interpolation
         } else candidate
-        return ProcessingDecision(type, interpolation, "Automatic: motion=$motion, pressure=$pressure")
+        val limited = if (interpolation.ordinal > settings.automaticMaxInterpolation.ordinal)
+            settings.automaticMaxInterpolation else interpolation
+        return ProcessingDecision(type, limited, "Automatic: motion=$motion, pressure=$pressure; cap=${settings.automaticMaxInterpolation}")
     }
 }

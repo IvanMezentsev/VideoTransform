@@ -15,9 +15,19 @@ class EvaluationRecorder(
 ) {
     private val mutex = Mutex()
     private var started = false
+    private var closed = false
+
+    /** Owns the evaluator workspace and logger lifetime; call in a NonCancellable finally. */
+    suspend fun close() = mutex.withLock {
+        if (!closed) {
+            closed = true
+            try { (evaluator as? ImageQualityMetrics)?.release() } finally { logger.close() }
+        }
+    }
 
     /** Call before the reception loop so FPS includes waiting for its first frame. */
     suspend fun start() = mutex.withLock {
+        check(!closed) { "Evaluation recorder is closed" }
         monitor.start()
         started = true
     }
@@ -28,6 +38,7 @@ class EvaluationRecorder(
         processed: ProcessedFrame,
         reference: VideoFrame? = null
     ): ExperimentRecord = mutex.withLock {
+        check(!closed) { "Evaluation recorder is closed" }
         if (!started) {
             monitor.start()
             started = true

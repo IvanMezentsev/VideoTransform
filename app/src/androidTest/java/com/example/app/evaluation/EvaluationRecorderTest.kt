@@ -27,7 +27,8 @@ class EvaluationRecorderTest {
             "evaluation-test-${UUID.randomUUID()}"
         )
         val logger = ExperimentLogger(directory)
-        val recorder = EvaluationRecorder(logger)
+        val evaluator = ImageQualityMetrics()
+        val recorder = EvaluationRecorder(logger, evaluator = evaluator)
         val image = Mat(8, 8, CvType.CV_8UC3, Scalar.all(80.0))
         val affine = Mat.eye(2, 3, CvType.CV_64F)
         try {
@@ -46,6 +47,7 @@ class EvaluationRecorderTest {
                 assertEquals("7", logger.file.readLines()[1].split(',')[1])
             }
         } finally {
+            recorder.close()
             image.release()
             affine.release()
             directory.deleteRecursively()

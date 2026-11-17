@@ -44,7 +44,8 @@ class GeometricProcessor {
         matrix: Mat,
         outputSize: Size,
         type: TransformType,
-        interpolation: Interpolation
+        interpolation: Interpolation,
+        destinationBuffer: Mat? = null
     ): TimedTransformResult {
         var destination: Mat? = null
         try {
@@ -59,7 +60,8 @@ class GeometricProcessor {
                     it.isFinite() && it >= 1 && it <= Int.MAX_VALUE && it % 1.0 == 0.0
                 }) { "Output dimensions must be positive integers" }
                 validateMatrix(matrix, type)
-                val output = Mat().also { destination = it }
+                require(destinationBuffer !== source && destinationBuffer !== matrix) { "Output must not alias inputs" }
+                val output = destinationBuffer ?: Mat().also { destination = it }
                 val startedNs = System.nanoTime()
                 when (type) {
                     TransformType.AFFINE -> Imgproc.warpAffine(

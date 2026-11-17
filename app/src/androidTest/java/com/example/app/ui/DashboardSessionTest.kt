@@ -45,7 +45,7 @@ class DashboardSessionTest {
                 }
             }
             val session = DashboardSession(
-                context, DashboardConfig(source = SourceChoice.FILE, fileUri = "content://test/video/fixture", fileName = "fixture.mp4"),
+                context, DashboardConfig(source = SourceChoice.FILE, fileUri = "content://test/video/fixture", fileName = "fixture.mp4", compareLanczos = true),
                 { LiveControls(SelectionSettings(mode = SelectionMode.MANUAL,
                     manualInterpolation = Interpolation.NEAREST)) },
                 VideoSourceRepository(source, source)
@@ -76,6 +76,56 @@ class DashboardSessionTest {
                     File(it.parentFile, it.nameWithoutExtension + ".protocol.json").delete()
                     it.delete()
                 }
+            }
+        }
+    }
+
+    @Test fun affineScaleAndTranslationDoNotLeakIntoPerspective() = runBlocking<Unit> {
+        withTimeout(30_000) {
+            assertTrue(OpenCvRuntime.initialize())
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            suspend fun render(config: DashboardConfig, type: com.example.app.processing.TransformType): android.graphics.Bitmap {
+                val received = CompletableDeferred<DashboardFrame>()
+                val source = object : FrameSource {
+                    override suspend fun read(source: VideoSource, onFrame: suspend (VideoFrame) -> Unit) {
+                        VideoFrame(Mat(40, 40, CvType.CV_8UC3, Scalar.all(255.0)),
+                            FrameMetadata(0, 0)).use { onFrame(it) }
+                        awaitCancellation()
+                    }
+                }
+                val session = DashboardSession(context, config.copy(compareLanczos = false),
+                    { LiveControls(SelectionSettings(mode = SelectionMode.MANUAL,
+                        manualTransform = type, manualInterpolation = Interpolation.NEAREST)) },
+                    VideoSourceRepository(source, source))
+                val job = launch { session.run { received.complete(it) } }
+                return try { received.await().bitmap } finally {
+                    job.cancelAndJoin()
+                    session.discard()
+                }
+            }
+            val affine = com.example.app.processing.TransformType.AFFINE
+            render(DashboardConfig(rotationDegrees = 0f, scale = 0.5f), affine).let { bitmap ->
+                try {
+                    assertEquals(android.graphics.Color.BLACK, bitmap.getPixel(0, 0))
+                    assertEquals(android.graphics.Color.WHITE, bitmap.getPixel(20, 20))
+                } finally { bitmap.recycle() }
+            }
+            render(DashboardConfig(rotationDegrees = 0f, translationX = 0.25f,
+                translationY = 0.25f), affine).let { bitmap ->
+                try {
+                    assertEquals(android.graphics.Color.BLACK, bitmap.getPixel(5, 20))
+                    assertEquals(android.graphics.Color.BLACK, bitmap.getPixel(20, 5))
+                    assertEquals(android.graphics.Color.WHITE, bitmap.getPixel(20, 20))
+                } finally { bitmap.recycle() }
+            }
+            render(DashboardConfig(rotationDegrees = 135f, scale = 0.5f,
+                translationX = 0.5f, translationY = -0.5f, perspective = 0f),
+                com.example.app.processing.TransformType.PERSPECTIVE).let { bitmap ->
+                try {
+                    for (y in 0 until bitmap.height) for (x in 0 until bitmap.width) {
+                        assertEquals(android.graphics.Color.WHITE, bitmap.getPixel(x, y))
+                    }
+                } finally { bitmap.recycle() }
             }
         }
     }

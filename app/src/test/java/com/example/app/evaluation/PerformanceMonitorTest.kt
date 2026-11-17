@@ -40,6 +40,20 @@ class PerformanceMonitorTest {
         assertNull(monitor.sample().fps)
     }
 
+    @Test fun pssIsSampledOncePerSecondAndResetInvalidatesCache() = runBlocking<Unit> {
+        var now = 0L
+        var samples = 0
+        val monitor = PerformanceMonitor({ now }, { 0L }, { (++samples).toLong() }, { 0L }, 1)
+        monitor.start()
+        repeat(30) { now = it * 30_000_000L; monitor.sample() }
+        assertEquals(1, samples)
+        now = 1_000_000_000L
+        assertEquals(2L, monitor.sample().processRamBytes)
+        monitor.start()
+        monitor.sample()
+        assertEquals(3, samples)
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun rejectsInvalidDuration() = runBlocking<Unit> {
         PerformanceMonitor({ 0L }, { 0L }, { 0L }, { 0L }, 1).recordFrame(Double.NaN)

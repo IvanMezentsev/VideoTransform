@@ -68,6 +68,26 @@ class GeometricProcessorTest {
         }
     }
 
+    @Test fun suppliedOutputBufferIsReusedAndBorrowedResultDoesNotReleaseIt() = runBlocking<Unit> {
+        val source = Mat(8, 8, CvType.CV_8UC1, Scalar.all(80.0))
+        val matrix = Mat.eye(2, 3, CvType.CV_64F)
+        val buffer = Mat()
+        val pipeline = AdaptiveProcessingPipeline()
+        try {
+            var address = 0L
+            repeat(20) { index ->
+                pipeline.process(source, matrix, null, source.size(),
+                    SelectionInputs(0.0, 0.0, 0.0), buffer).use {
+                    assertSame(buffer, it.pixels)
+                    if (index == 0) address = buffer.dataAddr()
+                    assertEquals(address, buffer.dataAddr())
+                    assertEquals(0.0, Core.norm(source, buffer, Core.NORM_INF), 0.0)
+                }
+                assertFalse(buffer.empty())
+            }
+        } finally { source.release(); matrix.release(); buffer.release() }
+    }
+
     @Test fun rejectsSingularMatrixWithoutReleasingInputs() = runBlocking<Unit> {
         val source = Mat(4, 4, CvType.CV_8UC1, Scalar.all(80.0))
         val matrix = Mat.zeros(3, 3, CvType.CV_64F)

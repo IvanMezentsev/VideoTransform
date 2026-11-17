@@ -34,6 +34,21 @@ class ExperimentLoggerTest {
         assertTrue(lines.all { it.split(',').size == 16 })
     }
 
+    @Test fun bufferedSnapshotAndCloseKeepAllRows() = runBlocking<Unit> {
+        val logger = ExperimentLogger(temporary.newFolder(), "buffered.csv", flushEachRow = false)
+        try {
+            for (id in 1L..10L) logger.append(record(id))
+            logger.flush()
+            assertEquals(11, logger.file.readLines().size)
+            logger.append(record(11))
+        } finally { logger.close() }
+        assertEquals(12, logger.file.readLines().size)
+        try {
+            logger.append(record(12))
+            fail("Closed logger accepted another frame")
+        } catch (_: IllegalStateException) { }
+    }
+
     @Test fun csvKeepsDecimalDotsInfinityAndMissingValues() {
         val original = Locale.getDefault()
         try {

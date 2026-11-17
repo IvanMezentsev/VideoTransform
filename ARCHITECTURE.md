@@ -13,7 +13,7 @@ Research packages in com.example.app are logical boundaries within :app.
 ## Data reception
 
 Create one VideoSourceRepository(applicationContext) and collect from a lifecycle-owned
-coroutine. The default source is http://10.0.2.2:5050/video_feed/S2.
+coroutine. The default network source is http://192.168.0.104:5050/video_feed/S2.
 
 ```kotlin
 val repository = VideoSourceRepository(applicationContext)
@@ -52,17 +52,20 @@ not server capture timestamps. IDs restart at zero for each source session.
 Put MP4s in app/src/main/assets/s1_video.mp4, etc., or supply app-readable absolute
 paths. Six scenario demo videos are bundled in assets. Assets are copied cancellably to a unique cache
 file, including compressed assets; the file is deleted after the reader closes.
-MediaMetadataRetriever enumerates frames by index when frame-count metadata exists
-(API 28+). Those timestamps are estimated from duration/count and are not exact
-variable-frame-rate presentation timestamps. Otherwise it samples by time using
-capture FPS or 30 FPS; nearby frames may repeat. For exact VFR timing use MediaExtractor
-and MediaCodec in a later implementation. realtime defaults to true, pacing to the
-estimated timeline; false decodes as quickly as backpressure permits.
-Supported formats depend on device codecs; undecodable frames fail explicitly.
+MediaExtractor/MediaCodec decode sequentially, with actual output presentation timestamps.
+No per-frame seeking or Bitmap intermediate is used. Flexible YUV420 output is copied
+with row/pixel strides and crop offsets into reusable NV21 storage, then converted to
+a reusable BGR Mat. Video rotation metadata is applied. Even YUV420 crop coordinates
+and dimensions are required. Codec, Image, output buffers and Mats are released on
+EOF, source changes and callback failures. realtime=true paces to the first decoded
+PTS; false processes every frame as quickly as backpressure allows. Frames are never
+silently skipped. Unsupported codecs/output layouts fail explicitly in the dashboard.
 
-Cleartext HTTP is allowed only for emulator host 10.0.2.2 through
-res/xml/network_security_config.xml. A physical device needs its own reachable host
-and corresponding configuration.
+Cleartext HTTP is allowed for 10.0.2.2, 127.0.0.1 and 192.168.0.104 through
+res/xml/network_security_config.xml. Network access depends on a reachable host.
+MJPEG delimiter matching scans buffered Okio chunks, including split delimiters;
+encoded JPEG Mat storage is reused. Java imdecode still returns an owned output Mat
+per JPEG, which is explicitly released after its callback.
 
 ## Processing and ownership
 
@@ -80,7 +83,8 @@ Manual mode honors the chosen transform and interpolation.
 Automatic mode uses max(speed, frameChange) for motion and max(load, motion*0.8)
 for pressure. Perspective enters at motion >= 0.60 and remains until motion < 0.45.
 Interpolation: pressure >= 0.90 Nearest, >= 0.70 Bilinear, >= 0.40 Bicubic, else Lanczos4.
-Recovery has 0.05 hysteresis. These are initial research heuristics, not calibrated
+Recovery has 0.05 hysteresis. automaticMaxInterpolation defaults to Bilinear;
+the dashboard can enable all four automatic methods. Manual mode remains unrestricted. These are initial research heuristics, not calibrated
 optimal thresholds. Required perspective is preserved under load.
 Only caller-supplied candidate matrices can be selected; unavailable manual or
 required perspective matrices fail explicitly. If only one valid geometry is supplied,
@@ -91,7 +95,10 @@ the last successful decision for hysteresis. Call reset() when changing source s
 Configuration changes apply on the next frame and reset decision history.
 The dashboard's automatic/manual controls configure the active session on the next frame.
 Frame change is measured on 64x36 grayscale thumbnails; CPU is taken from the preceding
-resource sample. Robot speed is a normalized user input, explicitly labeled as such.
+resource sample. Dashboard load also includes an exponentially smoothed callback-work
+pressure against a 33.33 ms target, including evaluation/preview/logging but excluding
+reception. This avoids treating low aggregate CPU utilization as spare frame budget.
+Robot speed is a normalized user input, explicitly labeled as such.
 
 GeometricProcessor accepts caller-owned 2x3 affine or 3x3 perspective matrices
 (CV_32F/CV_64F) and an output size. All native validation and warping runs on
@@ -115,12 +122,17 @@ pipeline.process(
 }
 ```
 
-ProcessedFrame owns its output and closes it. Neither pipeline nor processor releases
-the input frame or caller's candidate matrices.
+By default ProcessedFrame owns output and closes it. For a serialized hot path,
+process(outputBuffer=...) and transformMeasured(destinationBuffer=...) reuse caller-owned
+storage. Such ProcessedFrame.close() never releases the supplied buffer; caller releases
+it at session end. Do not alias input/output or retain a borrowed result across frames.
+Matrices, reference/output Mats, thumbnail and preview scratch Mats are session-local
+and reused at stable dimensions. They are released on success, failure and cancellation.
+Neither pipeline nor processor releases input frames or caller-owned matrices.
 
 ## Evaluation, monitoring and experiment export
 
-ImageQualityMetrics.evaluate(reference, processed) runs on Dispatchers.Default.
+ImageQualityMetrics.evaluate(reference, processed) runs on Dispatchers.IO.
 Inputs are borrowed, aligned, same dimensions/type and CV_8U grayscale/BGR/BGRA.
 No implicit resize or geometric alignment is performed. BGR/BGRA are converted to
 8-bit grayscale with OpenCV; alpha is ignored. Every metric uses these luminance
@@ -131,8 +143,12 @@ zero MSE. AMBE = abs(mean(reference)-mean(processed)).
 SSIM is the simplified GLOBAL population-statistic variant with C1=(0.01*255)^2
 and C2=(0.03*255)^2. It is not local 11x11 Gaussian MSSIM and should be named
 ssim_global when comparing experiments. NCC is mean-centered Pearson correlation,
-with null for either zero-variance image. Temporary native Mats are released on
-success, failure and cancellation. Inputs are never modified or released.
+with null for either zero-variance image. A mutex protects a reusable evaluator workspace;
+meanStdDev and a dot product avoid full-image centered copies while keeping CV_64F
+arithmetic and full-resolution formulas. Identical input aliases share statistics.
+For standalone usage call ImageQualityMetrics.release() in a NonCancellable finally.
+EvaluationRecorder.close() releases its evaluator workspace and closes its logger;
+each recorder/evaluator/logger trio belongs to one session. Inputs are never released.
 
 GeometricProcessor.transformMeasured measures System.nanoTime immediately around
 the native warp only, excluding validation, queueing, metrics, monitoring and logging.
@@ -149,11 +165,15 @@ often than every 250ms (null before the first complete interval). It includes ot
 app threads and evaluation overhead and is not algorithm-only CPU utilization.
 RAM is Debug.MemoryInfo.totalPss*1024 bytes, including native memory; java_heap_bytes
 is Runtime.totalMemory-freeMemory, which excludes native OpenCV allocations.
-Sampling itself has overhead and runs once per recorded frame.
+PSS sampling is cached for one second; CPU retains its 250 ms interval, while FPS
+and Java heap are updated per record. Tests inject clocks and memory samplers.
 
 ExperimentLogger writes UTF-8 CSV to a new file, typically under
 File(context.filesDir, "experiments"). It refuses to overwrite existing experiments.
-A mutex serializes rows; every append closes its writer. Missing values are empty;
+A mutex serializes rows. The default flushEachRow=true preserves standalone immediate
+visibility. Dashboard sessions set false to retain a buffered writer, flush at least
+once per second, before snapshots and at EOF/stop/cancellation. Logger.close() runs
+in a NonCancellable finally. Abrupt process death can lose the last buffered rows. Missing values are empty;
 perfect-match PSNR is the literal Infinity. Decimal dots are locale-independent.
 Columns carry units and variant names. Exceptions from disk writes propagate.
 Files can be retrieved through Android Studio Device Explorer; no storage permission
@@ -171,10 +191,14 @@ geometry; an unwarped original is not an aligned reference for a transformed ima
 val logger = ExperimentLogger(File(context.filesDir, "experiments"))
 val recorder = EvaluationRecorder(logger)
 recorder.start()
-// Within repository.collectFrames:
-pipeline.process(frame.pixels, affine, homography, targetSize, measuredInputs).use { result ->
-    val record = recorder.record(frame.metadata, scenario, result, alignedReferenceFrame)
-    // Publish record to UI state; it contains no native Mats.
+try {
+    // Within repository.collectFrames:
+    pipeline.process(frame.pixels, affine, homography, targetSize, measuredInputs).use { result ->
+        val record = recorder.record(frame.metadata, scenario, result, alignedReferenceFrame)
+        // Publish record to UI state; it contains no native Mats.
+    }
+} finally {
+    withContext(NonCancellable) { recorder.close() }
 }
 ```
 
@@ -193,10 +217,10 @@ on their longest side, without changing full-resolution processing or metrics.
 Published bitmaps are immutable by convention and left to GC when no longer rendered;
 unpublished bitmaps are recycled. Native frame Mats are never passed into Compose.
 
-Network uses the selected scenario URL on 10.0.2.2:5050.
+Network uses the selected scenario URL on 192.168.0.104:5050.
 The dashboard source choices are Мережа and Файл. File selection opens the Android
 OpenDocument picker filtered to video/*. The returned content URI is passed directly
-to MediaMetadataRetriever.setDataSource(context, uri) on Dispatchers.IO; no real
+to MediaExtractor.setDataSource(context, uri, null) on Dispatchers.IO; no real
 filesystem path is inferred and no broad storage permission is requested.
 The app takes a persistable read grant when offered by the provider. Cancelling the
 picker preserves the existing selection. The chosen display name is queried on IO.
@@ -209,14 +233,20 @@ per-asset buttons are shown. Read/decode failures are shown in the UI.
 The data module also retains LocalFile support for programmatic consumers.
 No independent reference datasets are bundled.
 
-The dashboard creates a centered rotation affine matrix and a homography with an
-additional x perspective term, configurable through geometry sliders. These are
-explicit test transformations, not estimates of camera/robot calibration. Releasing
+The dashboard affine matrix combines centered rotation (-180..180 degrees), uniform
+scale (0.25..3), then X/Y translation (-1..1 of frame width/height; positive right/down).
+The perspective matrix is independently constructed as identity with an x perspective
+term: [1,0,0; 0,1,0; perspective/width,0,1]. It never includes affine parameters,
+in manual or adaptive mode. Output dimensions stay fixed, so transformed edges can
+be clipped and uncovered pixels are black. Geometry parameters are included in the
+exported protocol. These are explicit test transformations, not calibration estimates. Releasing
 a geometry slider commits it and starts a new session; algorithm mode/interpolation
 and robot speed change live without reconnecting the source.
 A source, scenario, geometry or comparison change starts a fresh experiment file.
 
-Because independent Ground Truth is not present, the default comparison is explicitly
+Comparison defaults to OFF to avoid a second expensive warp and quality work in live
+playback. Enable the comparison switch for quality experiments. Because independent
+Ground Truth is not present, the enabled comparison is explicitly
 LANCZOS4_SAME_GEOMETRY_BASELINE_NOT_GROUND_TRUTH: render the same source using the
 selected geometry with Lanczos4 and compare interpolation output to it.
 This reference and its protocol are labeled in the UI and exported metadata.
@@ -233,6 +263,17 @@ A stopped/completed session remains saveable. Starting another session discards 
 predecessor's temporary cache; saved exports remain. Session caches left by process
 death are ordinary evictable Android cache files. Use Device Explorer to retrieve exports.
 
+Telemetry separately shows native warp time, reference/evaluation/logging time,
+preview time and total callback work. These values exclude upstream decode/wait time,
+so callback time is not inverse FPS. Published bitmaps remain immutable, avoiding
+worker/render-thread races; their allocation is intentional. Skip resize for small
+previews and convert directly BGR->RGB->Bitmap using reusable scratch buffers.
+
+A low process CPU percentage is normalized across all cores, not evidence of a native
+leak. Allocator churn and leaks must be distinguished; static review alone does not
+prove GC pauses or sustained memory growth. LocalFrameSourceTest reports device-local
+MediaCodec vs retriever decoding times without asserting unstable timing thresholds.
+It also checks borrowed storage reuse, PTS ordering, background execution and restart.
 S1–S6 dataset protocols and threshold calibration remain research tasks.
 
 ## Validation

@@ -13,7 +13,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import org.opencv.core.MatOfByte
+import org.opencv.core.Mat
+import org.opencv.core.CvType
 import org.opencv.imgcodecs.Imgcodecs
 import java.io.IOException
 
@@ -30,6 +31,7 @@ class NetworkFrameSource(
                 val cancellation = launch(Dispatchers.Unconfined) {
                     try { awaitCancellation() } finally { call.cancel() }
                 }
+                val encoded = Mat()
                 try {
                     call.execute().use { response ->
                         if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
@@ -41,12 +43,10 @@ class NetworkFrameSource(
                             currentCoroutineContext().ensureActive()
                             val bytes = parser.nextJpeg() ?: break
                             val timestampUs = (SystemClock.elapsedRealtimeNanos() - originNs) / 1000
-                            val encoded = MatOfByte(*bytes)
-                            val pixels = try {
-                                Imgcodecs.imdecode(encoded, Imgcodecs.IMREAD_COLOR)
-                            } finally {
-                                encoded.release()
-                            }
+                            encoded.create(1, bytes.size, CvType.CV_8UC1)
+                            encoded.put(0, 0, bytes)
+                            // Java imdecode returns an owned Mat; release after the borrowed callback.
+                            val pixels = Imgcodecs.imdecode(encoded, Imgcodecs.IMREAD_COLOR)
                             VideoFrame(pixels, FrameMetadata(frameId++, timestampUs)).use { frame ->
                                 if (pixels.empty()) throw IOException("JPEG decoding failed")
                                 currentCoroutineContext().ensureActive()
@@ -55,6 +55,7 @@ class NetworkFrameSource(
                         }
                     }
                 } finally {
+                    encoded.release()
                     cancellation.cancel()
                     call.cancel()
                 }

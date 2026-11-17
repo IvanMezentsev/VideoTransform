@@ -20,8 +20,13 @@ class AdaptiveSelectorTest {
     @Test fun pressureSelectsAllFourInterpolations() {
         listOf(0.0 to Interpolation.LANCZOS4, 0.4 to Interpolation.BICUBIC,
             0.7 to Interpolation.BILINEAR, 0.9 to Interpolation.NEAREST).forEach { (load, expected) ->
-            assertEquals(expected, selector.select(inputs(load)).interpolation)
+            assertEquals(expected, selector.select(inputs(load), SelectionSettings(automaticMaxInterpolation = Interpolation.LANCZOS4)).interpolation)
         }
+    }
+
+    @Test fun realtimeDefaultCapsQualityButKeepsNearestUnderPressure() {
+        assertEquals(Interpolation.BILINEAR, selector.select(inputs()).interpolation)
+        assertEquals(Interpolation.NEAREST, selector.select(inputs(1.0)).interpolation)
     }
 
     @Test fun motionChoosesPerspectiveAndUsesHysteresis() {

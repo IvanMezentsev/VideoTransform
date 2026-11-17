@@ -6,6 +6,7 @@ import com.example.app.data.ReceptionStatus
 import com.example.app.data.VideoSourceRepository
 import com.example.app.evaluation.EvaluationRecorder
 import com.example.app.evaluation.ExperimentLogger
+import com.example.app.evaluation.ImageQualityMetrics
 import com.example.app.evaluation.PerformanceMonitor
 import com.example.app.model.VideoFrame
 import com.example.app.processing.AdaptiveProcessingPipeline
@@ -13,6 +14,7 @@ import com.example.app.processing.GeometricProcessor
 import com.example.app.processing.Interpolation
 import com.example.app.processing.SelectionInputs
 import com.example.app.processing.TransformType
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
@@ -47,7 +49,7 @@ class DashboardSession(
 ) {
     private val appContext = context.applicationContext
     private val directory = File(appContext.cacheDir, "dashboard-${UUID.randomUUID()}")
-    private val logger = ExperimentLogger(directory, "frames.csv")
+    private val logger = ExperimentLogger(directory, "frames.csv", flushEachRow = false)
     private val protocolFile = File(directory, "protocol.json")
     private val outputLock = Mutex()
     private val pipeline = AdaptiveProcessingPipeline()
@@ -59,15 +61,24 @@ class DashboardSession(
             put("source", config.videoSource().toString())
             put("scenario", config.scenario.name)
             put("rotation_degrees", config.rotationDegrees)
+            put("affine_scale", config.scale)
+            put("affine_translation_x_fraction", config.translationX)
+            put("affine_translation_y_fraction", config.translationY)
+            put("geometry_policy", "AFFINE: centered rotation and scale, then translation; PERSPECTIVE: independent identity with projective coefficient")
             put("perspective_strength", config.perspective)
             put("reference", if (config.compareLanczos) "LANCZOS4_SAME_GEOMETRY_BASELINE_NOT_GROUND_TRUTH" else "NONE")
             put("quality", "8-bit grayscale; global SSIM; centered NCC")
+            put("resource_sample_period_ms", 1000)
+            put("automatic_target_frame_ms", 1000.0 / 30)
             put("robot_speed", "Normalized user input, not robot telemetry")
         }.toString(2))
         val monitor = PerformanceMonitor()
-        val recorder = EvaluationRecorder(logger, monitor = monitor)
+        val evaluator = ImageQualityMetrics()
+        val recorder = EvaluationRecorder(logger, evaluator = evaluator, monitor = monitor)
         recorder.start()
         val changes = FrameChangeEstimator()
+        val buffers = SessionBuffers()
+        var workPressure = 0.0
         var count = 0L
         var cpuLoad = 0.0
         try {
@@ -75,58 +86,52 @@ class DashboardSession(
             coroutineScope {
                 val receiver = launch {
                     repository.collectFrames { input ->
+                        val frameStarted = System.nanoTime()
                         val live = controls()
                         pipeline.configure(live.settings)
                         val change = changes.measure(input.pixels)
-                        val affine = Imgproc.getRotationMatrix2D(
-                            Point((input.pixels.cols() - 1) / 2.0, (input.pixels.rows() - 1) / 2.0),
-                            config.rotationDegrees.toDouble(), 1.0
-                        )
-                        val homography = Mat.eye(3, 3, CvType.CV_64F)
-                        try {
-                            for (row in 0..1) for (column in 0..2) {
-                                homography.put(row, column, affine.get(row, column)[0])
-                            }
-                            homography.put(2, 0, config.perspective.toDouble() / input.pixels.cols())
+                        buffers.configure(config, input.pixels.cols(), input.pixels.rows())
+                        val affine = buffers.affine
+                        val homography = buffers.homography
                             pipeline.process(
                                 input.pixels, affine, homography, input.pixels.size(),
-                                SelectionInputs(live.robotSpeed.toDouble(), change, cpuLoad)
+                                SelectionInputs(live.robotSpeed.toDouble(), change, max(cpuLoad, workPressure)),
+                                outputBuffer = buffers.output
                             ).use { processed ->
+                                val evaluationStarted = System.nanoTime()
                                 val referencePixels = if (config.compareLanczos &&
                                     processed.decision.interpolation == Interpolation.LANCZOS4) {
                                     processed.pixels
                                 } else if (config.compareLanczos) {
                                     val matrix = if (processed.decision.transform == TransformType.AFFINE) affine else homography
-                                    referenceProcessor.transform(
+                                    referenceProcessor.transformMeasured(
                                         input.pixels, matrix, input.pixels.size(),
-                                        processed.decision.transform, Interpolation.LANCZOS4
-                                    )
+                                        processed.decision.transform, Interpolation.LANCZOS4, buffers.reference
+                                    ).pixels
                                 } else null
-                                val record = try {
-                                    outputLock.withLock {
+                                val record = outputLock.withLock {
                                         recorder.record(
                                             input.metadata, config.scenario, processed,
                                             referencePixels?.let { VideoFrame(it, input.metadata) }
                                         )
-                                    }
-                                } finally {
-                                    if (referencePixels !== processed.pixels) referencePixels?.release()
                                 }
+                                val evaluationMs = (System.nanoTime() - evaluationStarted) / 1_000_000.0
                                 cpuLoad = (record.resources.processCpuPercent ?: 0.0) / 100.0
-                                val bitmap = preview(processed.pixels)
+                                val previewStarted = System.nanoTime()
+                                val bitmap = preview(processed.pixels, buffers)
+                                val previewMs = (System.nanoTime() - previewStarted) / 1_000_000.0
+                                val workMs = (System.nanoTime() - frameStarted) / 1_000_000.0
+                                val pressure = (workMs / (1000.0 / 30) * 0.7).coerceIn(0.0, 1.0)
+                                workPressure = workPressure * 0.8 + pressure * 0.2
                                 var published = false
                                 try {
                                     currentCoroutineContext().ensureActive()
-                                    onFrame(DashboardFrame(bitmap, record, ++count, change))
+                                    onFrame(DashboardFrame(bitmap, record, ++count, change, evaluationMs, previewMs, workMs))
                                     published = true
                                 } finally {
                                     if (!published) bitmap.recycle()
                                 }
                             }
-                        } finally {
-                            affine.release()
-                            homography.release()
-                        }
                     }
                 }
                 val terminal = async {
@@ -142,12 +147,17 @@ class DashboardSession(
             }
         } finally {
             changes.close()
+            buffers.close()
+            withContext(NonCancellable) {
+                recorder.close()
+            }
         }
     }
 
     /** Snapshot includes all flushed rows at the instant the lock is acquired. */
     suspend fun saveSnapshot(): File = withContext(Dispatchers.IO) {
         outputLock.withLock {
+            logger.flush()
             if (!logger.file.isFile || logger.file.length() == 0L) throw IOException("Немає кадрів для збереження")
             val exports = File(appContext.filesDir, "experiments")
             if (!exports.isDirectory && !exports.mkdirs()) throw IOException("Cannot create export directory")
@@ -179,49 +189,75 @@ class DashboardSession(
         outputLock.withLock { directory.deleteRecursively() }
     }
 
-    private fun preview(pixels: Mat): Bitmap {
-        val resized = Mat()
-        val rgba = Mat()
+    private fun preview(pixels: Mat, buffers: SessionBuffers): Bitmap {
         var bitmap: Bitmap? = null
         try {
             val scale = minOf(1.0, 960.0 / max(pixels.cols(), pixels.rows()))
-            Imgproc.resize(pixels, resized, Size(
-                max(1, (pixels.cols() * scale).roundToInt()).toDouble(),
-                max(1, (pixels.rows() * scale).roundToInt()).toDouble()
-            ))
-            Imgproc.cvtColor(resized, rgba, Imgproc.COLOR_BGR2RGBA)
-            return Bitmap.createBitmap(rgba.cols(), rgba.rows(), Bitmap.Config.ARGB_8888).also {
+            val display = if (scale == 1.0) pixels else buffers.resized.also {
+                Imgproc.resize(pixels, it, Size(
+                    max(1, (pixels.cols() * scale).roundToInt()).toDouble(),
+                    max(1, (pixels.rows() * scale).roundToInt()).toDouble()
+                ), 0.0, 0.0, Imgproc.INTER_AREA)
+            }
+            Imgproc.cvtColor(display, buffers.rgb, Imgproc.COLOR_BGR2RGB)
+            return Bitmap.createBitmap(display.cols(), display.rows(), Bitmap.Config.ARGB_8888).also {
                 bitmap = it
-                Utils.matToBitmap(rgba, it)
+                Utils.matToBitmap(buffers.rgb, it)
             }
         } catch (error: Throwable) {
             bitmap?.recycle()
             throw error
-        } finally {
-            resized.release()
-            rgba.release()
         }
+    }
+}
+
+/** Session-local buffers; callback backpressure guarantees exclusive use. */
+private class SessionBuffers : AutoCloseable {
+    val affine = Mat()
+    val homography = Mat()
+    val output = Mat()
+    val reference = Mat()
+    val resized = Mat()
+    val rgb = Mat()
+    private var width = 0
+    private var height = 0
+    fun configure(config: DashboardConfig, width: Int, height: Int) {
+        if (this.width == width && this.height == height) return
+        val rotation = Imgproc.getRotationMatrix2D(
+            Point((width - 1) / 2.0, (height - 1) / 2.0),
+            config.rotationDegrees.toDouble(), config.scale.toDouble()
+        )
+        try { rotation.copyTo(affine) } finally { rotation.release() }
+        affine.put(0, 2, affine.get(0, 2)[0] + config.translationX * width)
+        affine.put(1, 2, affine.get(1, 2)[0] + config.translationY * height)
+        homography.create(3, 3, CvType.CV_64F)
+        homography.put(0, 0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0,
+            config.perspective.toDouble() / width, 0.0, 1.0)
+        this.width = width
+        this.height = height
+    }
+    override fun close() {
+        affine.release(); homography.release(); output.release()
+        reference.release(); resized.release(); rgb.release()
     }
 }
 
 private class FrameChangeEstimator : AutoCloseable {
     private val previous = Mat()
+    private val small = Mat()
+    private val gray = Mat()
+    private val difference = Mat()
     fun measure(image: Mat): Double {
-        val small = Mat()
-        val gray = Mat()
-        val difference = Mat()
-        try {
-            Imgproc.resize(image, small, Size(64.0, 36.0), 0.0, 0.0, Imgproc.INTER_AREA)
-            Imgproc.cvtColor(small, gray, Imgproc.COLOR_BGR2GRAY)
-            val change = if (previous.empty()) 0.0 else {
-                Core.absdiff(gray, previous, difference)
-                (Core.mean(difference).`val`[0] / 255.0).coerceIn(0.0, 1.0)
-            }
-            gray.copyTo(previous)
-            return change
-        } finally {
-            small.release(); gray.release(); difference.release()
+        Imgproc.resize(image, small, Size(64.0, 36.0), 0.0, 0.0, Imgproc.INTER_AREA)
+        Imgproc.cvtColor(small, gray, Imgproc.COLOR_BGR2GRAY)
+        val change = if (previous.empty()) 0.0 else {
+            Core.absdiff(gray, previous, difference)
+            (Core.mean(difference).`val`[0] / 255.0).coerceIn(0.0, 1.0)
         }
+        gray.copyTo(previous)
+        return change
     }
-    override fun close() = previous.release()
+    override fun close() {
+        previous.release(); small.release(); gray.release(); difference.release()
+    }
 }

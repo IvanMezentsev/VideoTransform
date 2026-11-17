@@ -4,6 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.app.processing.OpenCvRuntime
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
+import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -16,6 +17,8 @@ class ImageQualityMetricsTest {
     private val evaluator = ImageQualityMetrics()
 
     @Before fun initializeOpenCv() { assertTrue(OpenCvRuntime.initialize()) }
+
+    @After fun releaseWorkspace() = runBlocking { evaluator.release() }
 
     @Test fun identicalFramesHaveInfinitePsnrAndUnitSsim() = runBlocking<Unit> {
         val image = Mat(2, 2, CvType.CV_8UC1, Scalar.all(0.0))

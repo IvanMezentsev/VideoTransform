@@ -1,7 +1,7 @@
 package com.example.app.data
 
 import okio.BufferedSource
-import java.io.ByteArrayOutputStream
+import okio.ByteString.Companion.toByteString
 import java.io.EOFException
 import java.io.IOException
 
@@ -89,26 +89,21 @@ internal class MjpegParser(
     private fun line(): String = source.readUtf8LineStrict(8192)
 
     private fun readUntilBoundary(): ByteArray {
-        val output = ByteArrayOutputStream()
-        // KMP avoids rescanning the full frame for each byte.
-        val prefix = IntArray(delimiter.size)
-        for (i in 1 until delimiter.size) {
-            var j = prefix[i - 1]
-            while (j > 0 && delimiter[i] != delimiter[j]) j = prefix[j - 1]
-            if (delimiter[i] == delimiter[j]) j++
-            prefix[i] = j
-        }
-        var matched = 0
+        val needle = delimiter.toByteString()
+        var searchFrom = 0L
         while (true) {
-            if (source.exhausted()) throw EOFException("Truncated MJPEG part")
-            val byte = source.readByte()
-            output.write(byte.toInt())
-            while (matched > 0 && byte != delimiter[matched]) matched = prefix[matched - 1]
-            if (byte == delimiter[matched]) matched++
-            if (matched == delimiter.size) {
-                return output.toByteArray().copyOf(output.size() - delimiter.size)
+            // Search buffered chunks natively rather than a Kotlin call/stream write per byte.
+            val available = source.buffer.size
+            val offset = source.buffer.indexOf(needle, searchFrom)
+            if (offset >= 0) {
+                if (offset > maxFrameBytes) throw IOException("JPEG exceeds size limit")
+                val jpeg = source.readByteArray(offset)
+                source.skip(delimiter.size.toLong())
+                return jpeg
             }
-            if (output.size() - matched > maxFrameBytes) throw IOException("JPEG exceeds size limit")
+            if (available > maxFrameBytes.toLong() + delimiter.size) throw IOException("JPEG exceeds size limit")
+            searchFrom = (available - delimiter.size + 1).coerceAtLeast(0)
+            if (!source.request(available + 1)) throw EOFException("Truncated MJPEG part")
         }
     }
 

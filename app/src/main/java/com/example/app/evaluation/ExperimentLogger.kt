@@ -26,7 +26,8 @@ data class ExperimentRecord(
 /** Use File(context.filesDir, "experiments"). One new CSV per logger/experiment. */
 class ExperimentLogger(
     directory: File,
-    fileName: String = "experiment-${UUID.randomUUID()}.csv"
+    fileName: String = "experiment-${UUID.randomUUID()}.csv",
+    private val flushEachRow: Boolean = true
 ) {
     init {
         require(fileName == File(fileName).name && fileName.endsWith(".csv"))
@@ -35,27 +36,49 @@ class ExperimentLogger(
     private val mutex = Mutex()
     private var initialized = false
 
-    /** Writes and closes the UTF-8 writer per row. No file handles survive cancellation. */
+    private var writer: java.io.BufferedWriter? = null
+    private var closed = false
+
+    /** Buffered sessions flush on snapshot/stop, or at least once per second. */
+    private var lastFlushNs = 0L
     suspend fun append(record: ExperimentRecord) = withContext(Dispatchers.IO) {
         require(record.processingTimeMs.isFinite() && record.processingTimeMs >= 0)
         mutex.withLock {
+            check(!closed) { "Experiment logger is closed" }
             if (!initialized) {
                 val parent = requireNotNull(file.parentFile)
                 if (!parent.isDirectory && !parent.mkdirs()) throw IOException("Cannot create $parent")
                 if (!file.createNewFile()) throw IOException("Experiment file already exists: $file")
-                file.bufferedWriter(Charsets.UTF_8).use { writer ->
-                    writer.write(HEADER)
-                    writer.write("\n")
-                    writer.write(encode(record))
-                    writer.write("\n")
-                }
+                writer = file.bufferedWriter(Charsets.UTF_8)
+                writer!!.write(HEADER)
+                writer!!.newLine()
                 initialized = true
-            } else {
-                java.io.FileOutputStream(file, true).bufferedWriter(Charsets.UTF_8).use { writer ->
-                    writer.write(encode(record))
-                    writer.write("\n")
-                }
             }
+            val output = if (flushEachRow) {
+                writer ?: java.io.FileOutputStream(file, true).bufferedWriter(Charsets.UTF_8)
+            } else requireNotNull(writer)
+            try {
+                output.write(encode(record))
+                output.newLine()
+                val now = System.nanoTime()
+                if (flushEachRow || now - lastFlushNs >= 1_000_000_000L) {
+                    output.flush()
+                    lastFlushNs = now
+                }
+            } finally {
+                if (flushEachRow) { output.close(); writer = null }
+            }
+        }
+    }
+
+    suspend fun flush() = withContext(Dispatchers.IO) {
+        mutex.withLock { writer?.flush() }
+    }
+
+    /** Session owner calls in a NonCancellable finally, including decoder/network failures. */
+    suspend fun close() = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            try { writer?.close() } finally { writer = null; closed = true }
         }
     }
 

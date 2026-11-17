@@ -128,9 +128,15 @@ private fun Telemetry(frame: DashboardFrame?, comparison: Boolean) {
             Metric("RAM · PSS", "${number(resources?.processRamBytes?.div(1024.0 * 1024), 1)} MiB")
             Metric("CPU · процес", "${number(resources?.processCpuPercent, 1)} %")
         }
+        if (frame != null) {
+            Text("Оцінювання/лог: ${number(frame.evaluationTimeMs)} ms · Перегляд: ${number(frame.previewTimeMs)} ms",
+                style = MaterialTheme.typography.bodySmall)
+            Text("Обробка після декодування: ${number(frame.callbackTimeMs)} ms · RAM оновлюється раз на секунду",
+                style = MaterialTheme.typography.bodySmall)
+        }
         HorizontalDivider()
         Text(if (comparison) "Порівняння: базовий Lanczos4 тієї самої геометрії; не незалежний Ground Truth."
-            else "Еталон не підключено — метрики якості відсутні.",
+            else "Швидкий режим: порівняння вимкнено. Увімкніть «Порівнювати з Lanczos4» для метрик якості.",
             style = MaterialTheme.typography.bodySmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -230,9 +236,17 @@ private fun AlgorithmControls(
                     label = { Text(interpolation.displayName()) })
             }
         }
+        if (settings.mode == SelectionMode.AUTOMATIC) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Дозволити Bicubic/Lanczos4 в автовиборі", modifier = Modifier.weight(1f))
+                Switch(checked = settings.automaticMaxInterpolation == Interpolation.LANCZOS4,
+                    onCheckedChange = { onAlgorithms(settings.copy(automaticMaxInterpolation =
+                        if (it) Interpolation.LANCZOS4 else Interpolation.BILINEAR)) })
+            }
+        }
         Text("Швидкість робота · заданий параметр: ${number(controls.robotSpeed.toDouble(), 2)}")
         Slider(value = controls.robotSpeed, onValueChange = onSpeed, valueRange = 0f..1f)
-        Text("Автовибір враховує зміни кадру та CPU. Швидкість задається вручну в межах 0–1.",
+        Text("Автовибір враховує зміни кадру, CPU та бюджет 33 мс. За замовчуванням — Nearest/Bilinear. Швидкість задається вручну в межах 0–1.",
             style = MaterialTheme.typography.bodySmall)
     }
 }
@@ -241,10 +255,28 @@ private fun AlgorithmControls(
 private fun GeometryControls(config: DashboardConfig, onConfig: (DashboardConfig) -> Unit) {
     var rotation by remember(config.rotationDegrees) { mutableFloatStateOf(config.rotationDegrees) }
     var perspective by remember(config.perspective) { mutableFloatStateOf(config.perspective) }
+    var scale by remember(config.scale) { mutableFloatStateOf(config.scale) }
+    var translationX by remember(config.translationX) { mutableFloatStateOf(config.translationX) }
+    var translationY by remember(config.translationY) { mutableFloatStateOf(config.translationY) }
     Panel("Геометрія тесту") {
+        Text("Афінне перетворення", style = MaterialTheme.typography.titleSmall)
         Text("Обертання: ${number(rotation.toDouble(), 1)}°")
-        Slider(value = rotation, onValueChange = { rotation = it }, valueRange = -30f..30f,
+        Slider(value = rotation, onValueChange = { rotation = it }, valueRange = -180f..180f,
             onValueChangeFinished = { onConfig(config.copy(rotationDegrees = rotation)) })
+        Text("Масштаб: ${number(scale.toDouble(), 2)}×")
+        Slider(value = scale, onValueChange = { scale = it }, valueRange = 0.25f..3f,
+            onValueChangeFinished = { onConfig(config.copy(scale = scale)) })
+        Text("Зміщення X: ${number(translationX * 100.0, 1)}% ширини (праворуч +)")
+        Slider(value = translationX, onValueChange = { translationX = it }, valueRange = -1f..1f,
+            onValueChangeFinished = { onConfig(config.copy(translationX = translationX)) })
+        Text("Зміщення Y: ${number(translationY * 100.0, 1)}% висоти (вниз +)")
+        Slider(value = translationY, onValueChange = { translationY = it }, valueRange = -1f..1f,
+            onValueChangeFinished = { onConfig(config.copy(translationY = translationY)) })
+        OutlinedButton(onClick = {
+            onConfig(config.copy(rotationDegrees = 0f, scale = 1f, translationX = 0f, translationY = 0f))
+        }) { Text("Скинути афінні параметри") }
+        HorizontalDivider()
+        Text("Проєктивне перетворення", style = MaterialTheme.typography.titleSmall)
         Text("Проєктивний коефіцієнт: ${number(perspective.toDouble(), 2)}")
         Slider(value = perspective, onValueChange = { perspective = it }, valueRange = 0f..0.3f,
             onValueChangeFinished = { onConfig(config.copy(perspective = perspective)) })
@@ -253,7 +285,7 @@ private fun GeometryControls(config: DashboardConfig, onConfig: (DashboardConfig
             Switch(checked = config.compareLanczos,
                 onCheckedChange = { onConfig(config.copy(compareLanczos = it)) })
         }
-        Text("Матриці формуються з цих параметрів. Зміна геометрії починає новий експеримент.",
+        Text("Афінне: обертання і масштабування навколо центру, потім зміщення. Проєктивне використовує лише свій коефіцієнт. Розмір кадру зберігається; краї можуть обрізатися. Зміна геометрії починає новий експеримент.",
             style = MaterialTheme.typography.bodySmall)
     }
 }

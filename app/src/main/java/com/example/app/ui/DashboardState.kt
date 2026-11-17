@@ -14,8 +14,12 @@ data class DashboardConfig(
     val fileUri: String? = null,
     val fileName: String? = null,
     val rotationDegrees: Float = 5f,
+    val scale: Float = 1f,
+    /** Translation as a fraction of frame width/height; positive means right/down. */
+    val translationX: Float = 0f,
+    val translationY: Float = 0f,
     val perspective: Float = 0.08f,
-    val compareLanczos: Boolean = true
+    val compareLanczos: Boolean = false
 ) {
     val demoAsset: String get() = "${scenario.name.lowercase()}_video.mp4"
 
@@ -37,7 +41,10 @@ data class DashboardFrame(
     val bitmap: Bitmap,
     val record: ExperimentRecord,
     val count: Long,
-    val frameChange: Double
+    val frameChange: Double,
+    val evaluationTimeMs: Double = 0.0,
+    val previewTimeMs: Double = 0.0,
+    val callbackTimeMs: Double = 0.0
 )
 
 data class DashboardState(

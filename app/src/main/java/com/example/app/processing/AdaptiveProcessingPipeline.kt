@@ -11,9 +11,10 @@ import org.opencv.core.Size
 class ProcessedFrame(
     val pixels: Mat,
     val decision: ProcessingDecision,
-    val processingTimeMs: Double
+    val processingTimeMs: Double,
+    private val ownsPixels: Boolean = true
 ) : AutoCloseable {
-    override fun close() = pixels.release()
+    override fun close() { if (ownsPixels) pixels.release() }
 }
 
 class AdaptiveProcessingPipeline(
@@ -46,7 +47,8 @@ class AdaptiveProcessingPipeline(
         affineMatrix: Mat?,
         homography: Mat?,
         outputSize: Size,
-        inputs: SelectionInputs
+        inputs: SelectionInputs,
+        outputBuffer: Mat? = null
     ): ProcessedFrame = mutex.withLock {
         val settings = mutableSettings.value
         val decision = selector.select(
@@ -58,15 +60,15 @@ class AdaptiveProcessingPipeline(
             TransformType.AFFINE -> requireNotNull(affineMatrix)
             TransformType.PERSPECTIVE -> requireNotNull(homography)
         }
-        val measured = processor.transformMeasured(source, matrix, outputSize, decision.transform, decision.interpolation)
+        val measured = processor.transformMeasured(source, matrix, outputSize, decision.transform, decision.interpolation, outputBuffer)
         val pixels = measured.pixels
         try {
-            val result = ProcessedFrame(pixels, decision, measured.processingTimeMs)
+            val result = ProcessedFrame(pixels, decision, measured.processingTimeMs, ownsPixels = outputBuffer == null)
             previous = decision
             previousSettings = settings
             result
         } catch (error: Throwable) {
-            pixels.release()
+            if (outputBuffer == null) pixels.release()
             throw error
         }
     }

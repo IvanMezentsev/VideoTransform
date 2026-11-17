@@ -28,6 +28,8 @@ class PerformanceMonitor(
     private var cpuBaselineMs = 0L
     private var cpuPercent: Double? = null
     private var lastProcessingMs: Double? = null
+    private var lastRamSampleNs: Long? = null
+    private var cachedRamBytes: Long? = null
 
     /** Establish the interval origin before accepting the first frame. */
     suspend fun start() = withContext(Dispatchers.IO) {
@@ -39,6 +41,8 @@ class PerformanceMonitor(
             cpuPercent = null
             lastProcessingMs = null
             frames.clear()
+            lastRamSampleNs = null
+            cachedRamBytes = null
         }
     }
 
@@ -68,10 +72,15 @@ class PerformanceMonitor(
                 cpuBaselineNs = now
                 cpuBaselineMs = cpuMs
             }
+            // PSS walks process mappings; do not put that syscall on every frame.
+            if (lastRamSampleNs == null || now - lastRamSampleNs!! >= 1_000_000_000L) {
+                cachedRamBytes = ramBytes()
+                lastRamSampleNs = now
+            }
             val elapsed = originNs?.let { (now - it).coerceAtMost(1_000_000_000L) }
             ResourceMetrics(
                 processCpuPercent = cpuPercent,
-                processRamBytes = ramBytes(),
+                processRamBytes = cachedRamBytes,
                 fps = if (elapsed != null && elapsed >= 250_000_000L) frames.size * 1_000_000_000.0 / elapsed else null,
                 processingTimeMs = lastProcessingMs,
                 javaHeapBytes = heapBytes()
