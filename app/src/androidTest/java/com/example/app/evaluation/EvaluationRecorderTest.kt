@@ -44,7 +44,7 @@ class EvaluationRecorderTest {
                 assertEquals(0.0, result.quality.mse!!, 0.0)
                 assertTrue(result.resources.processRamBytes!! > 0)
                 assertEquals(2, logger.file.readLines().size)
-                assertEquals("7", logger.file.readLines()[1].split(',')[1])
+                assertEquals("7", logger.file.readLines()[1].split(';')[1])
             }
         } finally {
             recorder.close()

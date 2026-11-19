@@ -64,7 +64,7 @@ class DashboardSessionTest {
                 exported = session.saveSnapshot()
                 val lines = exported.readLines()
                 assertEquals(2, lines.size)
-                assertEquals("4", lines[1].split(',')[1])
+                assertEquals("4", lines[1].split(';')[1])
                 val protocol = File(exported.parentFile, exported.nameWithoutExtension + ".protocol.json")
                 assertTrue(JSONObject(protocol.readText()).getString("reference").contains("NOT_GROUND_TRUTH"))
             } finally {

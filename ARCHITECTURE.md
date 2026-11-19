@@ -174,7 +174,10 @@ A mutex serializes rows. The default flushEachRow=true preserves standalone imme
 visibility. Dashboard sessions set false to retain a buffered writer, flush at least
 once per second, before snapshots and at EOF/stop/cancellation. Logger.close() runs
 in a NonCancellable finally. Abrupt process death can lose the last buffered rows. Missing values are empty;
-perfect-match PSNR is the literal Infinity. Decimal dots are locale-independent.
+perfect-match PSNR is the literal Infinity. The CSV uses semicolons between fields
+and commas as decimal separators, independent of device locale, for Ukrainian/European
+spreadsheet defaults. For pandas use read_csv(path, sep=';', decimal=','). Existing
+exports use the former comma-separated, decimal-dot format and are not rewritten.
 Columns carry units and variant names. Exceptions from disk writes propagate.
 Files can be retrieved through Android Studio Device Explorer; no storage permission
 is needed for app-private files. One logger file corresponds to one source session,

@@ -30,8 +30,8 @@ class ExperimentLoggerTest {
         val lines = logger.file.readLines()
         assertEquals(21, lines.size)
         assertEquals(ExperimentLogger.HEADER, lines.first())
-        assertEquals((1L..20L).toSet(), lines.drop(1).map { it.split(',')[1].toLong() }.toSet())
-        assertTrue(lines.all { it.split(',').size == 16 })
+        assertEquals((1L..20L).toSet(), lines.drop(1).map { it.split(';')[1].toLong() }.toSet())
+        assertTrue(lines.all { it.split(';').size == 16 })
     }
 
     @Test fun bufferedSnapshotAndCloseKeepAllRows() = runBlocking<Unit> {
@@ -49,12 +49,14 @@ class ExperimentLoggerTest {
         } catch (_: IllegalStateException) { }
     }
 
-    @Test fun csvKeepsDecimalDotsInfinityAndMissingValues() {
+    @Test fun csvUsesSemicolonsAndDecimalCommasRegardlessOfDeviceLocale() {
         val original = Locale.getDefault()
         try {
-            Locale.setDefault(Locale.GERMANY)
-            val fields = ExperimentLogger.encode(record()).split(',')
-            assertEquals("2.5", fields[6])
+            Locale.setDefault(Locale.US)
+            val fields = ExperimentLogger.encode(record()).split(';')
+            assertEquals("2,5", fields[6])
+            assertEquals("0,0", fields[7])
+            assertEquals("1,0", fields[9])
             assertEquals("Infinity", fields[8])
             assertEquals("", fields[11])
             assertEquals("", fields[13])

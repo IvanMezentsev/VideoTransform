@@ -83,14 +83,21 @@ class ExperimentLogger(
     }
 
     companion object {
-        const val HEADER = "timestamp_us,frame_id,reference_frame_id,scenario,transform,interpolation,processing_time_ms,mse,psnr_db,ssim_global,ambe,ncc_centered,ram_pss_bytes,cpu_capacity_percent,fps,java_heap_bytes"
+        const val HEADER = "timestamp_us;frame_id;reference_frame_id;scenario;transform;interpolation;processing_time_ms;mse;psnr_db;ssim_global;ambe;ncc_centered;ram_pss_bytes;cpu_capacity_percent;fps;java_heap_bytes"
 
         internal fun encode(record: ExperimentRecord): String = with(record) {
             listOf(
                 timestampUs, frameId, referenceFrameId, scenario.name, transform.name, interpolation.name,
                 processingTimeMs, quality.mse, quality.psnr, quality.ssim, quality.ambe, quality.ncc,
                 resources.processRamBytes, resources.processCpuPercent, resources.fps, resources.javaHeapBytes
-            ).joinToString(",") { it?.toString() ?: "" }
+            ).joinToString(";") { value ->
+                // Spreadsheet-friendly numbers for locales using comma decimals.
+                when (value) {
+                    null -> ""
+                    is Double -> value.toString().replace('.', ',')
+                    else -> value.toString()
+                }
+            }
         }
     }
 }
