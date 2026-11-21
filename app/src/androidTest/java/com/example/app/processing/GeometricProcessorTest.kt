@@ -77,7 +77,7 @@ class GeometricProcessorTest {
             var address = 0L
             repeat(20) { index ->
                 pipeline.process(source, matrix, null, source.size(),
-                    SelectionInputs(0.0, 0.0, 0.0), buffer).use {
+                    SelectionInputs(null, 0.0, 0.0), buffer).use {
                     assertSame(buffer, it.pixels)
                     if (index == 0) address = buffer.dataAddr()
                     assertEquals(address, buffer.dataAddr())
@@ -86,6 +86,19 @@ class GeometricProcessorTest {
                 assertFalse(buffer.empty())
             }
         } finally { source.release(); matrix.release(); buffer.release() }
+    }
+
+    @Test fun automaticNoCorrectionIgnoresNonIdentityAffineSettings() = runBlocking<Unit> {
+        val source = Mat(8, 8, CvType.CV_8UC1, Scalar.all(80.0))
+        val configuredAffine = Mat.eye(2, 3, CvType.CV_64F)
+        configuredAffine.put(0, 2, 3.0)
+        try {
+            AdaptiveProcessingPipeline().process(source, configuredAffine, null, source.size(),
+                SelectionInputs(null, 0.0, 0.0)).use { result ->
+                assertEquals(GeometryRequirement.NONE, result.decision.geometry)
+                assertEquals(0.0, Core.norm(source, result.pixels, Core.NORM_INF), 0.0)
+            }
+        } finally { source.release(); configuredAffine.release() }
     }
 
     @Test fun rejectsSingularMatrixWithoutReleasingInputs() = runBlocking<Unit> {

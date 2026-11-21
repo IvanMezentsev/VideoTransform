@@ -23,7 +23,7 @@ class DashboardPerformanceTest {
             assertTrue(OpenCvRuntime.initialize())
             val context = InstrumentationRegistry.getInstrumentation().targetContext
             for (comparison in listOf(false, true)) {
-                val session = DashboardSession(context, DashboardConfig(compareLanczos = comparison),
+                val session = DashboardSession(context, DashboardConfig(compareLanczos = comparison, localizationEnabled = false),
                     { LiveControls(SelectionSettings(mode = SelectionMode.MANUAL,
                         manualInterpolation = Interpolation.BILINEAR)) })
                 var count = 0

@@ -76,19 +76,26 @@ and must be released. GroundTruth.homography maps source pixels to reference pix
 
 ## Adaptive selection and geometric processing
 
-AdaptiveSelector accepts SelectionSettings and normalized SelectionInputs:
-robotSpeed, frameChange and systemLoad in [0,1]. These must come from measured
-telemetry/metrics; the selector does not sample hardware or estimate optical motion.
-Manual mode honors the chosen transform and interpolation.
-Automatic mode uses max(speed, frameChange) for motion and max(load, motion*0.8)
-for pressure. Perspective enters at motion >= 0.60 and remains until motion < 0.45.
-Interpolation: pressure >= 0.90 Nearest, >= 0.70 Bilinear, >= 0.40 Bicubic, else Lanczos4.
-Recovery has 0.05 hysteresis. automaticMaxInterpolation defaults to Bilinear;
-the dashboard can enable all four automatic methods. Manual mode remains unrestricted. These are initial research heuristics, not calibrated
-optimal thresholds. Required perspective is preserved under load.
-Only caller-supplied candidate matrices can be selected; unavailable manual or
-required perspective matrices fail explicitly. If only one valid geometry is supplied,
-automatic selection uses it.
+Automatic geometry is selected from an explicit correction requirement: NONE uses a
+true 2x3 identity matrix with warpAffine; AFFINE uses the configured test affine matrix;
+PERSPECTIVE uses the configured test homography. NONE is the default for the orthographic
+simulator. Motion does not imply perspective. Test matrices are user-defined experiments,
+not automatically detected or calibrated corrections. An explicitly required but
+unavailable transform fails; no silent substitution occurs. Manual mode honors the
+user's transform and interpolation regardless of automatic correction settings.
+
+S1–S6 load synchronized v and w from their JSON even when localization is disabled.
+Linear motion = clamp(abs(v)/(1 m/s), 0, 1); angular motion =
+clamp(abs(w)/(0.8 rad/s), 0, 1). These fixed dataset-wide references are initial
+experiment parameters; clipping and thresholds require calibration and are not physical
+sensor limits. Motion = max(available normalized v, normalized w, frame-change metric);
+pressure = max(process load, motion). Unknown telemetry is null, never fabricated
+as measured zero. Own video and MJPEG use frame change and load until synchronized
+telemetry is explicitly supplied. No per-frame x/y/theta is used as selector input.
+
+Interpolation: pressure >= 0.90 Nearest, >= 0.70 Bilinear, >= 0.40 Bicubic, else
+Lanczos4. Recovery has 0.05 hysteresis; a configurable cap defaults to Bilinear.
+Thresholds are research heuristics and do not establish improved accuracy or guarantee FPS.
 
 AdaptiveProcessingPipeline serializes frames, stores settings in StateFlow, and retains
 the last successful decision for hysteresis. Call reset() when changing source sessions.
@@ -97,8 +104,10 @@ The dashboard's automatic/manual controls configure the active session on the ne
 Frame change is measured on 64x36 grayscale thumbnails; CPU is taken from the preceding
 resource sample. Dashboard load also includes an exponentially smoothed callback-work
 pressure against a 33.33 ms target, including evaluation/preview/logging but excluding
-reception. This avoids treating low aggregate CPU utilization as spare frame budget.
-Robot speed is a normalized user input, explicitly labeled as such.
+reception. Raw/normalized speeds, their source and the actual selection inputs, geometry,
+mode, cap, resulting pressure and reason code are recorded in each CSV row. The selected
+speed comes from simulator telemetry, not the previous manual UI slider. Settings can
+change live; each row records its own decision.
 
 GeometricProcessor accepts caller-owned 2x3 affine or 3x3 perspective matrices
 (CV_32F/CV_64F) and an output size. All native validation and warping runs on
@@ -234,7 +243,8 @@ demo until another scenario is pressed. In network mode S1–S6 select the serve
 The UI labels the active input as Демо or Власний файл. No extra filename fields or
 per-asset buttons are shown. Read/decode failures are shown in the UI.
 The data module also retains LocalFile support for programmatic consumers.
-No independent reference datasets are bundled.
+Bundled S1–S6 include simulator pose Ground Truth, dataset metadata, a world map and
+landmarks; no independent reference image sequence is bundled.
 
 The dashboard affine matrix combines centered rotation (-180..180 degrees), uniform
 scale (0.25..3), then X/Y translation (-1..1 of frame width/height; positive right/down).
@@ -243,13 +253,13 @@ term: [1,0,0; 0,1,0; perspective/width,0,1]. It never includes affine parameters
 in manual or adaptive mode. Output dimensions stay fixed, so transformed edges can
 be clipped and uncovered pixels are black. Geometry parameters are included in the
 exported protocol. These are explicit test transformations, not calibration estimates. Releasing
-a geometry slider commits it and starts a new session; algorithm mode/interpolation
-and robot speed change live without reconnecting the source.
+a geometry slider commits it and starts a new session; algorithm mode, interpolation,
+and the explicit automatic geometry requirement change live without reconnecting.
 A source, scenario, geometry or comparison change starts a fresh experiment file.
 
 Comparison defaults to OFF to avoid a second expensive warp and quality work in live
-playback. Enable the comparison switch for quality experiments. Because independent
-Ground Truth is not present, the enabled comparison is explicitly
+playback. Enable the comparison switch for image-quality experiments. Because independent
+reference images are not present, the enabled comparison is explicitly
 LANCZOS4_SAME_GEOMETRY_BASELINE_NOT_GROUND_TRUTH: render the same source using the
 selected geometry with Lanczos4 and compare interpolation output to it.
 This reference and its protocol are labeled in the UI and exported metadata.
@@ -277,6 +287,39 @@ leak. Allocator churn and leaks must be distinguished; static review alone does 
 prove GC pauses or sustained memory growth. LocalFrameSourceTest reports device-local
 MediaCodec vs retriever decoding times without asserting unstable timing thresholds.
 It also checks borrowed storage reuse, PTS ordering, background execution and restart.
+## Experimental simulator pose localization
+
+For bundled scenario assets only, SimulatorDataset validates scenario metadata, dimensions,
+ordered frame IDs, numeric values, frame count and timestamps (frame zero is one simulation
+step after t=0). Decoder PTS are compared as relative offsets with a 5 ms tolerance; frame IDs
+remain the join key. A wrong count, dimensions, or PTS is an error. Custom documents and
+MJPEG have no trusted simulator frame ID or associated dataset; no truth is guessed.
+
+MapLocalizer computes ORB descriptors for a 1400x1400 region of the known world map,
+initialized from the documented known initial pose and recentered as estimates move. It matches processed-frame
+descriptors using Hamming k-NN and ratio filtering, and estimates a frame-to-map homography
+using RANSAC. It composes the estimated mapping with the selected source-to-processed
+warp to recover the original camera center and +x axis. Physical-size, handedness, spatial
+coverage and inlier checks reject some unreliable estimates; they do not prove correctness.
+The initial pose from dataset metadata is an explicit prior; no per-frame Ground Truth
+pose, velocity, or previous correct answer is input to localization. This is local tracking,
+not global relocalization, and can fail after prolonged loss or a wrong estimate.
+
+On successful estimates the CSV stores estimated and simulator x/y in world pixels, theta
+in radians, position error in pixels/meters, wrapped absolute angle error in degrees,
+localization time, match/inlier counts and simulation timestamp/speeds/lighting. A failed
+estimate keeps ground truth and status but leaves estimated coordinates and errors empty;
+do not average only successful frames without reporting success rate. Images remain compared
+only against the optional Lanczos baseline, independently of simulator pose Ground Truth.
+The dashboard switch disables localization when performance alone is being measured.
+
+Map indexing and localization run on IO and consume CPU/RAM. The algorithm is a research
+baseline, not validated real-world localization; repetitive grid texture, blur and partial
+markers can produce rejected or incorrect matches. Test across all six complete scenarios,
+multiple geometric/interpolation settings, success rate, errors and latency before making
+claims of improved robot position accuracy. Simulator v/w are exact synthetic telemetry
+and are disclosed as such; actual robot telemetry has not been integrated.
+
 S1–S6 dataset protocols and threshold calibration remain research tasks.
 
 ## Validation

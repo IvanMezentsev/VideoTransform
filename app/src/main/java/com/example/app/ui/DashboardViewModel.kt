@@ -114,10 +114,6 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         mutableState.update { it.copy(controls = it.controls.copy(settings = settings)) }
     }
 
-    fun speed(value: Float) {
-        mutableState.update { it.copy(controls = it.controls.copy(robotSpeed = value.coerceIn(0f, 1f))) }
-    }
-
     fun saveLog() {
         val current = session ?: return
         if (mutableState.value.saving) return

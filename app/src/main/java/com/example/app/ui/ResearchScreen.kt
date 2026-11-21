@@ -16,7 +16,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.example.app.model.ExperimentScenario
+import com.example.app.model.LocalizationStatus
 import com.example.app.processing.Interpolation
+import com.example.app.processing.GeometryRequirement
+import com.example.app.processing.ProcessingDecision
 import com.example.app.processing.OpenCvRuntime
 import com.example.app.processing.SelectionMode
 import com.example.app.processing.SelectionSettings
@@ -29,7 +32,6 @@ fun ResearchScreen(
     onConfig: (DashboardConfig) -> Unit,
     onScenario: (ExperimentScenario) -> Unit,
     onAlgorithms: (SelectionSettings) -> Unit,
-    onSpeed: (Float) -> Unit,
     onRun: () -> Unit,
     onSave: () -> Unit,
     onPickFile: () -> Unit = {}
@@ -98,8 +100,9 @@ fun ResearchScreen(
                     modifier = Modifier.widthIn(max = 960.dp).fillMaxWidth().testTag("SavedPath")) }
             }
             item { Telemetry(state.frame, state.config.compareLanczos) }
+            item { LocalizationPanel(state, onConfig) }
             item { SourceControls(state.config, onConfig, onScenario, onPickFile) }
-            item { AlgorithmControls(state.controls, onAlgorithms, onSpeed) }
+            item { AlgorithmControls(state.controls, state.frame?.record?.selectionDecision, onAlgorithms) }
             item { GeometryControls(state.config, onConfig) }
         }
     }
@@ -147,9 +150,56 @@ private fun Telemetry(frame: DashboardFrame?, comparison: Boolean) {
             Metric("NCC", number(quality?.ncc, 4))
         }
         record?.let {
-            Text("${it.transform.displayName()} · ${it.interpolation.displayName()}",
+            val geometryLabel = if (it.selectionDecision?.mode == SelectionMode.AUTOMATIC &&
+                it.selectionDecision.geometry == GeometryRequirement.NONE) "Без корекції (тотожне)"
+                else it.transform.displayName()
+            Text("$geometryLabel · ${it.interpolation.displayName()}",
                 style = MaterialTheme.typography.labelLarge)
             Text("Зміна кадру: ${number(frame.frameChange, 3)} · timestamp: ${it.timestampUs} µs",
+                style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun LocalizationPanel(state: DashboardState, onConfig: (DashboardConfig) -> Unit) {
+    val config = state.config
+    val supported = config.source == SourceChoice.FILE && config.fileUri == null
+    val evaluation = state.frame?.record?.poseEvaluation
+    Panel("Локалізація робота · демосценарій") {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Оцінювати позицію за картою", modifier = Modifier.weight(1f))
+            Switch(checked = config.localizationEnabled, enabled = supported,
+                onCheckedChange = { onConfig(config.copy(localizationEnabled = it)) })
+        }
+        if (!supported) {
+            Text("Для власного файлу та мережі відповідний Ground Truth не підключено.",
+                style = MaterialTheme.typography.bodySmall)
+        } else if (!config.localizationEnabled) {
+            Text("Локалізацію вимкнено.", style = MaterialTheme.typography.bodySmall)
+        } else if (evaluation == null) {
+            Text("Очікування кадру та побудова індексу карти…", style = MaterialTheme.typography.bodySmall)
+        } else {
+            val result = evaluation.localization
+            Text(when (result.status) {
+                LocalizationStatus.SUCCESS -> "Позицію знайдено"
+                LocalizationStatus.NO_FEATURES -> "Не знайдено ознак кадру"
+                LocalizationStatus.INSUFFICIENT_MATCHES -> "Недостатньо відповідностей з картою"
+                LocalizationStatus.UNRELIABLE -> "Ненадійний результат локалізації"
+                LocalizationStatus.UNAVAILABLE -> "Локалізація недоступна"
+            })
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Metric("Похибка позиції", "${number(evaluation.positionErrorM, 3)} м")
+                Metric("Похибка кута", "${number(evaluation.angleErrorDegrees, 2)}°")
+                Metric("Локалізація", "${number(result.durationMs, 1)} ms")
+            }
+            Text("Оцінка: x=${number(result.pose?.x, 1)}, y=${number(result.pose?.y, 1)} px · " +
+                "θ=${number(result.pose?.theta?.times(180.0 / kotlin.math.PI), 1)}°")
+            Text("Ground Truth: x=${number(evaluation.truth?.pose?.x, 1)}, y=${number(evaluation.truth?.pose?.y, 1)} px · " +
+                "θ=${number(evaluation.truth?.pose?.theta?.times(180.0 / kotlin.math.PI), 1)}°",
+                style = MaterialTheme.typography.bodySmall)
+            Text("Збіги: ${result.matches} · підтверджено: ${result.inliers}. Попередній метод ORB/RANSAC.",
                 style = MaterialTheme.typography.bodySmall)
         }
     }
@@ -208,8 +258,8 @@ private fun SourceControls(
 @Composable
 private fun AlgorithmControls(
     controls: LiveControls,
-    onAlgorithms: (SelectionSettings) -> Unit,
-    onSpeed: (Float) -> Unit
+    decision: ProcessingDecision?,
+    onAlgorithms: (SelectionSettings) -> Unit
 ) {
     val settings = controls.settings
     Panel("Алгоритми") {
@@ -244,9 +294,46 @@ private fun AlgorithmControls(
                         if (it) Interpolation.LANCZOS4 else Interpolation.BILINEAR)) })
             }
         }
-        Text("Швидкість робота · заданий параметр: ${number(controls.robotSpeed.toDouble(), 2)}")
-        Slider(value = controls.robotSpeed, onValueChange = onSpeed, valueRange = 0f..1f)
-        Text("Автовибір враховує зміни кадру, CPU та бюджет 33 мс. За замовчуванням — Nearest/Bilinear. Швидкість задається вручну в межах 0–1.",
+        if (settings.mode == SelectionMode.AUTOMATIC) {
+            Text("Потреба геометричної корекції", style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GeometryRequirement.entries.forEach { geometry ->
+                    FilterChip(selected = settings.automaticGeometry == geometry,
+                        onClick = { onAlgorithms(settings.copy(automaticGeometry = geometry)) },
+                        label = { Text(when (geometry) {
+                            GeometryRequirement.NONE -> "Без корекції"
+                            GeometryRequirement.AFFINE -> "Афінна · тест"
+                            GeometryRequirement.PERSPECTIVE -> "Проєктивна · тест"
+                        }) }, modifier = Modifier.testTag("Geometry.${geometry.name}"))
+                }
+            }
+            Text("Для S1–S6 модель камери не потребує перспективної корекції. Тестові матриці задаються нижче; викривлення автоматично не визначається. Без корекції метод інтерполяції не змінює зображення.",
+                style = MaterialTheme.typography.bodySmall)
+        }
+        val telemetry = decision?.inputs?.telemetry
+        Text(if (telemetry != null)
+            "Телеметрія симулятора: v=${number(telemetry.linearMetersPerSecond, 2)} м/с · w=${number(telemetry.angularRadiansPerSecond, 2)} рад/с"
+            else if (decision != null) "Телеметрія швидкості недоступна для цього джерела."
+            else "Очікування телеметрії…", style = MaterialTheme.typography.bodySmall)
+        if (decision != null) {
+            Text("Корекція: ${when (decision.geometry) {
+                GeometryRequirement.NONE -> "відсутня (тотожна матриця)"
+                GeometryRequirement.AFFINE -> "афінна"
+                GeometryRequirement.PERSPECTIVE -> "проєктивна"
+            }} · інтерполяція: ${decision.interpolation.displayName()}")
+            Text("Рух: ${number(decision.motion, 2)} · навантаження: ${number(decision.inputs.systemLoad, 2)} · тиск: ${number(decision.pressure, 2)}",
+                style = MaterialTheme.typography.bodySmall)
+            Text("Причина вибору: ${when (decision.reason) {
+                "MANUAL" -> "ручний режим"
+                "HYSTERESIS" -> "гістерезис проти частих перемикань"
+                "QUALITY_CAP" -> "обмеження якості інтерполяції"
+                "PRESSURE_CRITICAL" -> "критичний показник руху або навантаження"
+                "PRESSURE_HIGH" -> "високий показник руху або навантаження"
+                "PRESSURE_MEDIUM" -> "середній показник руху або навантаження"
+                else -> "низький показник руху та навантаження"
+            }}", style = MaterialTheme.typography.bodySmall)
+        }
+        Text("Пороги експериментальні. Для інших джерел використовуються зміна кадру та навантаження; швидкість не вигадується.",
             style = MaterialTheme.typography.bodySmall)
     }
 }

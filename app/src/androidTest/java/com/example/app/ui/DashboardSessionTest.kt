@@ -93,7 +93,7 @@ class DashboardSessionTest {
                         awaitCancellation()
                     }
                 }
-                val session = DashboardSession(context, config.copy(compareLanczos = false),
+                val session = DashboardSession(context, config.copy(compareLanczos = false, localizationEnabled = false, source = SourceChoice.FILE, fileUri = "content://test/video/fixture"),
                     { LiveControls(SelectionSettings(mode = SelectionMode.MANUAL,
                         manualTransform = type, manualInterpolation = Interpolation.NEAREST)) },
                     VideoSourceRepository(source, source))
@@ -130,6 +130,90 @@ class DashboardSessionTest {
         }
     }
 
+    @Test fun bundledFrameAndPoseAreExportedTogether() = runBlocking<Unit> {
+        withTimeout(120_000) {
+            assertTrue(OpenCvRuntime.initialize())
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            val session = DashboardSession(context, DashboardConfig(),
+                { LiveControls(SelectionSettings(mode = SelectionMode.MANUAL,
+                    manualInterpolation = Interpolation.BILINEAR)) })
+            val received = CompletableDeferred<DashboardFrame>()
+            val job = launch {
+                session.run { frame -> if (!received.complete(frame)) frame.bitmap.recycle() }
+            }
+            var saved: File? = null
+            var bitmap: android.graphics.Bitmap? = null
+            try {
+                val frame = received.await()
+                bitmap = frame.bitmap
+                val evaluation = requireNotNull(frame.record.poseEvaluation)
+                assertEquals(0L, evaluation.truth!!.frameId)
+                assertEquals(com.example.app.model.LocalizationStatus.SUCCESS, evaluation.localization.status)
+                assertTrue(evaluation.positionErrorPx!! < 25.0)
+                saved = session.saveSnapshot()
+                val lines = saved.readLines()
+                val header = lines.first().split(';')
+                val row = lines[1].split(';')
+                assertEquals(header.size, row.size)
+                fun field(name: String) = row[header.indexOf(name).also { assertTrue(it >= 0) }]
+                assertEquals("0", field("frame_id"))
+                assertEquals("SUCCESS", field("localization_status"))
+                assertEquals(evaluation.truth!!.pose.x,
+                    field("ground_truth_x_px").replace(',', '.').toDouble(), 1e-8)
+                assertEquals(evaluation.positionErrorM!!,
+                    field("position_error_m").replace(',', '.').toDouble(), 1e-8)
+            } finally {
+                job.cancelAndJoin()
+                session.discard()
+                bitmap?.recycle()
+                saved?.let {
+                    File(it.parentFile, it.nameWithoutExtension + ".protocol.json").delete()
+                    it.delete()
+                }
+            }
+        }
+    }
+
+    @Test fun simulatorTelemetryIsUsedAndLoggedWithLocalizationDisabled() = runBlocking<Unit> {
+        withTimeout(90_000) {
+            assertTrue(OpenCvRuntime.initialize())
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            val session = DashboardSession(context, DashboardConfig(localizationEnabled = false),
+                { LiveControls(SelectionSettings(mode = SelectionMode.AUTOMATIC)) })
+            val done = CompletableDeferred<DashboardFrame>()
+            val job = launch { session.run { frame -> if (!done.complete(frame)) frame.bitmap.recycle() } }
+            var saved: File? = null
+            var bitmap: android.graphics.Bitmap? = null
+            try {
+                val frame = done.await()
+                bitmap = frame.bitmap
+                assertNull(frame.record.poseEvaluation)
+                val decision = requireNotNull(frame.record.selectionDecision)
+                assertEquals(com.example.app.processing.GeometryRequirement.NONE, decision.geometry)
+                assertEquals(com.example.app.processing.TelemetrySource.SIMULATOR, decision.inputs.telemetrySource)
+                assertEquals(0.3, decision.inputs.telemetry!!.linearMetersPerSecond, 1e-9)
+                assertEquals(0.2, decision.inputs.telemetry!!.angularRadiansPerSecond, 1e-9)
+                saved = session.saveSnapshot()
+                val lines = saved.readLines()
+                val header = lines.first().split(';')
+                val row = lines[1].split(';')
+                fun field(name: String) = row[header.indexOf(name).also { assertTrue(it >= 0) }]
+                assertEquals("SIMULATOR", field("telemetry_source"))
+                assertEquals("NONE", field("geometry_requirement"))
+                assertEquals("0,3", field("input_v_m_s"))
+                assertEquals("0,2", field("input_w_rad_s"))
+            } finally {
+                job.cancelAndJoin()
+                session.discard()
+                bitmap?.recycle()
+                saved?.let {
+                    File(it.parentFile, it.nameWithoutExtension + ".protocol.json").delete()
+                    it.delete()
+                }
+            }
+        }
+    }
+
     @Test fun sourceFailureIsPropagatedInsteadOfHanging() = runBlocking<Unit> {
         withTimeout(10_000) {
             val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -138,7 +222,7 @@ class DashboardSessionTest {
                     throw IOException("Missing video fixture")
                 }
             }
-            val session = DashboardSession(context, DashboardConfig(), { LiveControls() },
+            val session = DashboardSession(context, DashboardConfig(localizationEnabled = false), { LiveControls() },
                 VideoSourceRepository(failed, failed))
             try {
                 try {

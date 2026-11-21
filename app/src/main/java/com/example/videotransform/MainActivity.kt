@@ -31,7 +31,6 @@ class MainActivity : ComponentActivity() {
                     onConfig = dashboard::configure,
                     onScenario = dashboard::selectScenario,
                     onAlgorithms = dashboard::algorithms,
-                    onSpeed = dashboard::speed,
                     onRun = dashboard::toggleRunning,
                     onSave = dashboard::saveLog,
                     onPickFile = { filePicker.launch(arrayOf("video/*")) }

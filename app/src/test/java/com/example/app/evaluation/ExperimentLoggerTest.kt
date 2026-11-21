@@ -2,6 +2,9 @@ package com.example.app.evaluation
 
 import com.example.app.model.ExperimentScenario
 import com.example.app.processing.Interpolation
+import com.example.app.processing.AdaptiveSelector
+import com.example.app.processing.MotionTelemetry
+import com.example.app.processing.SelectionInputs
 import com.example.app.processing.TransformType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.joinAll
@@ -31,7 +34,7 @@ class ExperimentLoggerTest {
         assertEquals(21, lines.size)
         assertEquals(ExperimentLogger.HEADER, lines.first())
         assertEquals((1L..20L).toSet(), lines.drop(1).map { it.split(';')[1].toLong() }.toSet())
-        assertTrue(lines.all { it.split(';').size == 16 })
+        assertTrue(lines.all { it.split(';').size == 46 })
     }
 
     @Test fun bufferedSnapshotAndCloseKeepAllRows() = runBlocking<Unit> {
@@ -47,6 +50,22 @@ class ExperimentLoggerTest {
             logger.append(record(12))
             fail("Closed logger accepted another frame")
         } catch (_: IllegalStateException) { }
+    }
+
+    @Test fun recordsDecisionInputsAndReasonEvenWithoutLocalization() {
+        val telemetry = MotionTelemetry(0.3, -0.4)
+        val decision = AdaptiveSelector().select(SelectionInputs.fromTelemetry(telemetry, 0.1, 0.2))
+        val headers = ExperimentLogger.HEADER.split(';')
+        val fields = ExperimentLogger.encode(record().copy(selectionDecision = decision)).split(';')
+        fun field(name: String) = fields[headers.indexOf(name).also { assertTrue(it >= 0) }]
+        assertEquals("AUTOMATIC", field("selection_mode"))
+        assertEquals("NONE", field("geometry_requirement"))
+        assertEquals("SIMULATOR", field("telemetry_source"))
+        assertEquals("0,3", field("input_v_m_s"))
+        assertEquals("-0,4", field("input_w_rad_s"))
+        assertEquals("0,5", field("input_angular_normalized"))
+        assertEquals("0,5", field("selection_pressure"))
+        assertTrue(field("decision_reason").isNotEmpty())
     }
 
     @Test fun csvUsesSemicolonsAndDecimalCommasRegardlessOfDeviceLocale() {

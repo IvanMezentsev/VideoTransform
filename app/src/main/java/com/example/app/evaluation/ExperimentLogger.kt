@@ -1,7 +1,9 @@
 package com.example.app.evaluation
 
 import com.example.app.model.ExperimentScenario
+import com.example.app.model.PoseEvaluation
 import com.example.app.processing.Interpolation
+import com.example.app.processing.ProcessingDecision
 import com.example.app.processing.TransformType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -20,7 +22,9 @@ data class ExperimentRecord(
     val processingTimeMs: Double,
     val quality: QualityMetrics,
     val resources: ResourceMetrics,
-    val referenceFrameId: Long? = null
+    val referenceFrameId: Long? = null,
+    val poseEvaluation: PoseEvaluation? = null,
+    val selectionDecision: ProcessingDecision? = null
 )
 
 /** Use File(context.filesDir, "experiments"). One new CSV per logger/experiment. */
@@ -83,13 +87,28 @@ class ExperimentLogger(
     }
 
     companion object {
-        const val HEADER = "timestamp_us;frame_id;reference_frame_id;scenario;transform;interpolation;processing_time_ms;mse;psnr_db;ssim_global;ambe;ncc_centered;ram_pss_bytes;cpu_capacity_percent;fps;java_heap_bytes"
+        const val HEADER = "timestamp_us;frame_id;reference_frame_id;scenario;transform;interpolation;processing_time_ms;mse;psnr_db;ssim_global;ambe;ncc_centered;ram_pss_bytes;cpu_capacity_percent;fps;java_heap_bytes;localization_status;localization_time_ms;matches;inliers;estimated_x_px;estimated_y_px;estimated_theta_rad;ground_truth_x_px;ground_truth_y_px;ground_truth_theta_rad;position_error_px;position_error_m;angle_error_deg;ground_truth_timestamp_s;speed_m_s;angular_speed_rad_s;lighting;selection_mode;geometry_requirement;decision_reason;telemetry_source;input_v_m_s;input_w_rad_s;input_linear_normalized;input_angular_normalized;input_frame_change;input_system_load;motion_signal;selection_pressure;quality_cap"
 
         internal fun encode(record: ExperimentRecord): String = with(record) {
             listOf(
                 timestampUs, frameId, referenceFrameId, scenario.name, transform.name, interpolation.name,
                 processingTimeMs, quality.mse, quality.psnr, quality.ssim, quality.ambe, quality.ncc,
-                resources.processRamBytes, resources.processCpuPercent, resources.fps, resources.javaHeapBytes
+                resources.processRamBytes, resources.processCpuPercent, resources.fps, resources.javaHeapBytes,
+                poseEvaluation?.localization?.status?.name, poseEvaluation?.localization?.durationMs,
+                poseEvaluation?.localization?.matches, poseEvaluation?.localization?.inliers,
+                poseEvaluation?.localization?.pose?.x, poseEvaluation?.localization?.pose?.y,
+                poseEvaluation?.localization?.pose?.theta, poseEvaluation?.truth?.pose?.x,
+                poseEvaluation?.truth?.pose?.y, poseEvaluation?.truth?.pose?.theta,
+                poseEvaluation?.positionErrorPx, poseEvaluation?.positionErrorM, poseEvaluation?.angleErrorDegrees,
+                poseEvaluation?.truth?.timestampSeconds, poseEvaluation?.truth?.speedMetersPerSecond,
+                poseEvaluation?.truth?.angularSpeedRadiansPerSecond, poseEvaluation?.truth?.lighting,
+                selectionDecision?.mode?.name, selectionDecision?.geometry?.name, selectionDecision?.reason,
+                selectionDecision?.inputs?.telemetrySource?.name,
+                selectionDecision?.inputs?.telemetry?.linearMetersPerSecond,
+                selectionDecision?.inputs?.telemetry?.angularRadiansPerSecond,
+                selectionDecision?.inputs?.robotSpeed, selectionDecision?.inputs?.angularSpeed,
+                selectionDecision?.inputs?.frameChange, selectionDecision?.inputs?.systemLoad,
+                selectionDecision?.motion, selectionDecision?.pressure, selectionDecision?.qualityCap?.name
             ).joinToString(";") { value ->
                 // Spreadsheet-friendly numbers for locales using comma decimals.
                 when (value) {

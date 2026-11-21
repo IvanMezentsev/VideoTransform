@@ -35,7 +35,7 @@ class EvaluationRecorderTest {
             recorder.start()
             val metadata = FrameMetadata(7, 100_000)
             AdaptiveProcessingPipeline().process(
-                image, affine, null, image.size(), SelectionInputs(0.0, 0.0, 0.0)
+                image, affine, null, image.size(), SelectionInputs(null, 0.0, 0.0)
             ).use { processed ->
                 val result = recorder.record(
                     metadata, ExperimentScenario.S2, processed, VideoFrame(image, metadata)

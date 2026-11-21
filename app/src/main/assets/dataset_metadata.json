@@ -1,0 +1,274 @@
+{
+  "schema_version": "3.0",
+  "software_versions": {
+    "python": "3.13.3",
+    "numpy": "2.5.5",
+    "opencv": "5.1.0"
+  },
+  "description": "S1–S6: спільна карта і покадровий Ground Truth для локалізації",
+  "world_map": "world_map.png",
+  "world_map_sha256": "be9afda6250ebaa5ad513060a07d2b73242f2c42dbb26de4e739a52ef3e859de",
+  "landmarks": "landmarks.json",
+  "landmarks_sha256": "3b47204e563b121e46e40b3f4eadd86cc2450bdefc3f3d497832e37dd8681cc1",
+  "world_size_px": {
+    "width": 3000,
+    "height": 3000
+  },
+  "camera_size_px": {
+    "width": 640,
+    "height": 480
+  },
+  "camera_model": "orthographic top-down, no perspective distortion",
+  "camera_center_uv_px": [
+    319.5,
+    239.5
+  ],
+  "coordinate_system": {
+    "origin": "top-left pixel center of world_map.png",
+    "x_axis": "right",
+    "y_axis": "down",
+    "theta_zero": "robot +x (right)",
+    "positive_theta": "clockwise on the displayed world (because y points down)",
+    "theta_storage": "continuous/unwrapped radians",
+    "x_y_units": "world pixels (floating point)",
+    "v_units": "meters per second",
+    "w_units": "radians per second",
+    "time_units": "seconds",
+    "world_scale_m_per_px": 0.01,
+    "world_scale_px_per_m": 100.0,
+    "camera_mapping": "u=cx+cos(theta)*(X-x)+sin(theta)*(Y-y); v=cy-sin(theta)*(X-x)+cos(theta)*(Y-y)"
+  },
+  "fps": 30.0,
+  "dt_s": 0.03333333333333333,
+  "frame_count_per_scenario": 300,
+  "frame_timing": {
+    "initial_pose_timestamp_s": 0.0,
+    "frame_0_timestamp_s": 0.03333333333333333,
+    "timestamp_formula": "timestamp_s = (frame_id + 1) / fps",
+    "meaning": "end of integration interval; pose has just been updated",
+    "execution_order": [
+      "select controls at interval start",
+      "integrate pose",
+      "clip to valid camera center if needed",
+      "render camera frame",
+      "apply lighting, Gaussian noise, motion blur",
+      "write video frame and corresponding Ground Truth"
+    ]
+  },
+  "motion_model": {
+    "type": "planar unicycle; exact constant-(v,w) integration per dt",
+    "input_linear_speed": "m/s; converted to pixels/s via pixels_per_meter",
+    "initial_pose": {
+      "x": 1500.0,
+      "y": 1500.0,
+      "theta": 0.0
+    },
+    "camera_bounds_margin_px": 402,
+    "bounds": "camera's entire rotated footprint stays in the world"
+  },
+  "visual_effects": {
+    "noise_distribution": "zero-mean Gaussian per BGR channel",
+    "noise_sigma_8bit": 6.0,
+    "brightness": "per-scenario multiplier; applied before noise",
+    "motion_blur": "horizontal in camera frame; odd kernel length derived from abs(v_m_s)*pixels_per_meter*dt*shutter_fraction; max 31",
+    "shutter_fraction": 0.55
+  },
+  "random_seeds": {
+    "world": 42,
+    "noise_base": 1000,
+    "noise_per_scenario": {
+      "S1": 1001,
+      "S2": 1002,
+      "S3": 1003,
+      "S4": 1004,
+      "S5": 1005,
+      "S6": 1006
+    }
+  },
+  "generation_parameters": {
+    "world_size": [
+      3000,
+      3000
+    ],
+    "cam_resolution": [
+      640,
+      480
+    ],
+    "fps": 30.0,
+    "pixels_per_meter": 100.0,
+    "total_frames": 300,
+    "world_seed": 42,
+    "noise_seed": 1000,
+    "grid_step_px": 100,
+    "marker_count": 240,
+    "marker_radius_px": 42,
+    "noise_sigma": 6.0,
+    "shutter_fraction": 0.55,
+    "codec": "mp4v"
+  },
+  "scenario_control_parameters": {
+    "S1": {
+      "v_m_s": 0.1,
+      "w_rad_s": 0.0,
+      "lighting": 1.0
+    },
+    "S2": {
+      "v_m_s": 0.3,
+      "w_rad_s": 0.2,
+      "lighting": 1.0
+    },
+    "S3": {
+      "v_m_s": 0.6,
+      "turn_w_rad_s": 0.5,
+      "turn_windows": [
+        [
+          0.3,
+          0.5,
+          1.0
+        ]
+      ],
+      "lighting": 0.85
+    },
+    "S4": {
+      "v_m_s": 1.0,
+      "turn_w_rad_s": 0.8,
+      "turn_windows": [
+        [
+          0.2,
+          0.35,
+          1.0
+        ],
+        [
+          0.55,
+          0.7,
+          -1.0
+        ]
+      ],
+      "lighting": 0.7
+    },
+    "S5": {
+      "v_base_m_s": 0.55,
+      "v_amplitude_m_s": 0.45,
+      "v_frequency_hz": 0.3,
+      "w_amplitude_rad_s": 0.8,
+      "w_frequency_hz": 0.2,
+      "lighting_base": 1.0,
+      "lighting_amplitude": 0.2,
+      "lighting_frequency_hz": 0.15
+    },
+    "S6": {
+      "v_min_m_s": 0.0,
+      "v_max_m_s": 0.5,
+      "acceleration_fraction": 0.5,
+      "w_rad_s": 0.0,
+      "lighting": 1.0
+    }
+  },
+  "scenario_control_duration_s": 10.0,
+  "video_codec_fourcc": "mp4v",
+  "scenarios": {
+    "S1": {
+      "video": "s1_video.mp4",
+      "ground_truth": "s1_gt.json",
+      "world_map": "world_map.png",
+      "landmarks": "landmarks.json",
+      "noise_seed": 1001,
+      "frame_count": 300,
+      "fps": 30.0,
+      "duration_s": 10.0,
+      "boundary_clamps": 0,
+      "description": "slow straight movement (v=0.1 m/s, w=0)",
+      "travel_distance_m": 1.0,
+      "total_heading_change_rad": 0.0,
+      "turning_frames": 0,
+      "min_speed_m_s": 0.1,
+      "max_speed_m_s": 0.1
+    },
+    "S2": {
+      "video": "s2_video.mp4",
+      "ground_truth": "s2_gt.json",
+      "world_map": "world_map.png",
+      "landmarks": "landmarks.json",
+      "noise_seed": 1002,
+      "frame_count": 300,
+      "fps": 30.0,
+      "duration_s": 10.0,
+      "boundary_clamps": 0,
+      "description": "uniform single arc (v=0.3 m/s, w=0.2 rad/s)",
+      "travel_distance_m": 3.0,
+      "total_heading_change_rad": 1.9999999999999922,
+      "turning_frames": 300,
+      "min_speed_m_s": 0.3,
+      "max_speed_m_s": 0.3
+    },
+    "S3": {
+      "video": "s3_video.mp4",
+      "ground_truth": "s3_gt.json",
+      "world_map": "world_map.png",
+      "landmarks": "landmarks.json",
+      "noise_seed": 1003,
+      "frame_count": 300,
+      "fps": 30.0,
+      "duration_s": 10.0,
+      "boundary_clamps": 0,
+      "description": "straight / turn at +0.5 rad/s / straight (v=0.6 m/s)",
+      "travel_distance_m": 6.0,
+      "total_heading_change_rad": 1.0000000000000013,
+      "turning_frames": 60,
+      "min_speed_m_s": 0.6,
+      "max_speed_m_s": 0.6
+    },
+    "S4": {
+      "video": "s4_video.mp4",
+      "ground_truth": "s4_gt.json",
+      "world_map": "world_map.png",
+      "landmarks": "landmarks.json",
+      "noise_seed": 1004,
+      "frame_count": 300,
+      "fps": 30.0,
+      "duration_s": 10.0,
+      "boundary_clamps": 0,
+      "description": "straight / turn at +0.8 / straight / turn at -0.8 / straight (v=1.0 m/s)",
+      "travel_distance_m": 10.0,
+      "total_heading_change_rad": 6.245004513516506e-17,
+      "turning_frames": 90,
+      "min_speed_m_s": 1.0,
+      "max_speed_m_s": 1.0
+    },
+    "S5": {
+      "video": "s5_video.mp4",
+      "ground_truth": "s5_gt.json",
+      "world_map": "world_map.png",
+      "landmarks": "landmarks.json",
+      "noise_seed": 1005,
+      "frame_count": 300,
+      "fps": 30.0,
+      "duration_s": 10.0,
+      "boundary_clamps": 0,
+      "description": "variable speed, changing direction and brightness (v=0.1...1.0 m/s)",
+      "travel_distance_m": 5.5,
+      "total_heading_change_rad": -1.8041124150158794e-16,
+      "turning_frames": 300,
+      "min_speed_m_s": 0.10000000000000003,
+      "max_speed_m_s": 1.0
+    },
+    "S6": {
+      "video": "s6_video.mp4",
+      "ground_truth": "s6_gt.json",
+      "world_map": "world_map.png",
+      "landmarks": "landmarks.json",
+      "noise_seed": 1006,
+      "frame_count": 300,
+      "fps": 30.0,
+      "duration_s": 10.0,
+      "boundary_clamps": 0,
+      "description": "straight, single acceleration and deceleration 0...0.5 m/s, w=0",
+      "travel_distance_m": 2.5,
+      "total_heading_change_rad": 0.0,
+      "turning_frames": 0,
+      "min_speed_m_s": 0.0,
+      "max_speed_m_s": 0.5
+    }
+  },
+  "trajectory_preview": "trajectories.png"
+}

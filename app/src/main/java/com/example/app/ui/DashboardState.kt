@@ -19,7 +19,8 @@ data class DashboardConfig(
     val translationX: Float = 0f,
     val translationY: Float = 0f,
     val perspective: Float = 0.08f,
-    val compareLanczos: Boolean = false
+    val compareLanczos: Boolean = false,
+    val localizationEnabled: Boolean = true
 ) {
     val demoAsset: String get() = "${scenario.name.lowercase()}_video.mp4"
 
@@ -33,8 +34,7 @@ data class DashboardConfig(
 }
 
 data class LiveControls(
-    val settings: SelectionSettings = SelectionSettings(),
-    val robotSpeed: Float = 0f
+    val settings: SelectionSettings = SelectionSettings()
 )
 
 data class DashboardFrame(

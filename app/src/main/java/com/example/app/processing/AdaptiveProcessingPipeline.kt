@@ -1,9 +1,12 @@
 package com.example.app.processing
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import org.opencv.core.CvType
 import org.opencv.core.Mat
 import org.opencv.core.Size
 
@@ -49,26 +52,39 @@ class AdaptiveProcessingPipeline(
         outputSize: Size,
         inputs: SelectionInputs,
         outputBuffer: Mat? = null
-    ): ProcessedFrame = mutex.withLock {
+    ): ProcessedFrame {
+        var undelivered: ProcessedFrame? = null
+        try {
+        return withContext(Dispatchers.IO) { mutex.withLock {
         val settings = mutableSettings.value
         val decision = selector.select(
             inputs.copy(affineAvailable = affineMatrix != null, perspectiveAvailable = homography != null),
             settings,
             previous.takeIf { settings == previousSettings }
         )
-        val matrix = when (decision.transform) {
-            TransformType.AFFINE -> requireNotNull(affineMatrix)
-            TransformType.PERSPECTIVE -> requireNotNull(homography)
-        }
-        val measured = processor.transformMeasured(source, matrix, outputSize, decision.transform, decision.interpolation, outputBuffer)
+        val identity = if (decision.mode == SelectionMode.AUTOMATIC && decision.geometry == GeometryRequirement.NONE)
+            Mat.eye(2, 3, CvType.CV_64F) else null
+        val measured = try {
+            val matrix = identity ?: when (decision.transform) {
+                TransformType.AFFINE -> requireNotNull(affineMatrix)
+                TransformType.PERSPECTIVE -> requireNotNull(homography)
+            }
+            processor.transformMeasured(source, matrix, outputSize, decision.transform, decision.interpolation, outputBuffer)
+        } finally { identity?.release() }
         val pixels = measured.pixels
         try {
             val result = ProcessedFrame(pixels, decision, measured.processingTimeMs, ownsPixels = outputBuffer == null)
             previous = decision
             previousSettings = settings
+            undelivered = result
             result
         } catch (error: Throwable) {
             if (outputBuffer == null) pixels.release()
+            throw error
+        }
+        } }
+        } catch (error: Throwable) {
+            undelivered?.close()
             throw error
         }
     }

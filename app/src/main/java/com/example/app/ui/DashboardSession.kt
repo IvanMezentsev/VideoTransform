@@ -3,15 +3,22 @@ package com.example.app.ui
 import android.content.Context
 import android.graphics.Bitmap
 import com.example.app.data.ReceptionStatus
+import com.example.app.data.SimulatorDataset
+import com.example.app.data.VideoSource
 import com.example.app.data.VideoSourceRepository
 import com.example.app.evaluation.EvaluationRecorder
 import com.example.app.evaluation.ExperimentLogger
 import com.example.app.evaluation.ImageQualityMetrics
 import com.example.app.evaluation.PerformanceMonitor
 import com.example.app.model.VideoFrame
+import com.example.app.model.PoseEvaluation
 import com.example.app.processing.AdaptiveProcessingPipeline
 import com.example.app.processing.GeometricProcessor
 import com.example.app.processing.Interpolation
+import com.example.app.processing.MapLocalizer
+import com.example.app.processing.GeometryRequirement
+import com.example.app.processing.SelectionMode
+import com.example.app.processing.MotionTelemetry
 import com.example.app.processing.SelectionInputs
 import com.example.app.processing.TransformType
 import kotlinx.coroutines.NonCancellable
@@ -70,18 +77,27 @@ class DashboardSession(
             put("quality", "8-bit grayscale; global SSIM; centered NCC")
             put("resource_sample_period_ms", 1000)
             put("automatic_target_frame_ms", 1000.0 / 30)
-            put("robot_speed", "Normalized user input, not robot telemetry")
+            put("localization", if (config.localizationEnabled && config.videoSource() is VideoSource.Asset) "ORB_RANSAC_LOCAL_MAP_KNOWN_INITIAL_POSE_NO_PER_FRAME_GT" else "UNAVAILABLE")
+            put("motion_telemetry", if (config.videoSource() is VideoSource.Asset) "SYNCHRONIZED_SIMULATOR_V_W" else "UNAVAILABLE")
+            put("motion_normalization", "abs(v)/1.0_m_s; abs(w)/0.8_rad_s; clamp_0_1")
+            put("automatic_geometry", "EXPLICIT_REQUIREMENT_NONE_IDENTITY_AFFINE_TEST_PERSPECTIVE_TEST")
         }.toString(2))
         val monitor = PerformanceMonitor()
         val evaluator = ImageQualityMetrics()
         val recorder = EvaluationRecorder(logger, evaluator = evaluator, monitor = monitor)
-        recorder.start()
         val changes = FrameChangeEstimator()
         val buffers = SessionBuffers()
         var workPressure = 0.0
         var count = 0L
         var cpuLoad = 0.0
+        var localizer: MapLocalizer? = null
         try {
+            val dataset = if (config.videoSource() is VideoSource.Asset)
+                SimulatorDataset.load(appContext, config.scenario) else null
+            if (dataset != null && config.localizationEnabled) localizer = MapLocalizer.create(appContext, dataset)
+            currentCoroutineContext().ensureActive()
+            recorder.start()
+            var firstPresentationUs: Long? = null
             repository.select(config.videoSource())
             coroutineScope {
                 val receiver = launch {
@@ -93,17 +109,42 @@ class DashboardSession(
                         buffers.configure(config, input.pixels.cols(), input.pixels.rows())
                         val affine = buffers.affine
                         val homography = buffers.homography
+                        val truth = if (dataset != null) {
+                            require(input.pixels.cols() == dataset.frameWidth && input.pixels.rows() == dataset.frameHeight) {
+                                "Video dimensions do not match dataset metadata"
+                            }
+                            val item = requireNotNull(dataset.truthFor(input.metadata.frameId)) {
+                                "Ground Truth missing for frame ${input.metadata.frameId}"
+                            }
+                            if (firstPresentationUs == null) firstPresentationUs = input.metadata.timestampUs
+                            val videoElapsed = (input.metadata.timestampUs - firstPresentationUs!!) / 1_000_000.0
+                            val truthElapsed = item.timestampSeconds - requireNotNull(dataset.truthFor(0)).timestampSeconds
+                            require(kotlin.math.abs(videoElapsed - truthElapsed) <= 0.005) {
+                                "Video timestamps do not match the scenario Ground Truth"
+                            }
+                            item
+                        } else null
+                        val telemetry = truth?.let { MotionTelemetry(it.speedMetersPerSecond, it.angularSpeedRadiansPerSecond) }
+                        val selectionInputs = SelectionInputs.fromTelemetry(telemetry, change, max(cpuLoad, workPressure))
                             pipeline.process(
                                 input.pixels, affine, homography, input.pixels.size(),
-                                SelectionInputs(live.robotSpeed.toDouble(), change, max(cpuLoad, workPressure)),
-                                outputBuffer = buffers.output
+                                selectionInputs, outputBuffer = buffers.output
                             ).use { processed ->
                                 val evaluationStarted = System.nanoTime()
+                                val activeAffine = if (processed.decision.mode == SelectionMode.AUTOMATIC &&
+                                    processed.decision.geometry == GeometryRequirement.NONE) buffers.identity else affine
+                                val poseEvaluation = if (dataset != null && localizer != null) {
+                                    val matrix = if (processed.decision.transform == TransformType.AFFINE) activeAffine else homography
+                                    val estimate = requireNotNull(localizer).estimate(
+                                        processed.pixels, matrix, input.pixels.cols(), input.pixels.rows()
+                                    )
+                                    PoseEvaluation.calculate(truth, estimate, dataset.metersPerPixel)
+                                } else null
                                 val referencePixels = if (config.compareLanczos &&
                                     processed.decision.interpolation == Interpolation.LANCZOS4) {
                                     processed.pixels
                                 } else if (config.compareLanczos) {
-                                    val matrix = if (processed.decision.transform == TransformType.AFFINE) affine else homography
+                                    val matrix = if (processed.decision.transform == TransformType.AFFINE) activeAffine else homography
                                     referenceProcessor.transformMeasured(
                                         input.pixels, matrix, input.pixels.size(),
                                         processed.decision.transform, Interpolation.LANCZOS4, buffers.reference
@@ -112,7 +153,7 @@ class DashboardSession(
                                 val record = outputLock.withLock {
                                         recorder.record(
                                             input.metadata, config.scenario, processed,
-                                            referencePixels?.let { VideoFrame(it, input.metadata) }
+                                            referencePixels?.let { VideoFrame(it, input.metadata) }, poseEvaluation
                                         )
                                 }
                                 val evaluationMs = (System.nanoTime() - evaluationStarted) / 1_000_000.0
@@ -140,12 +181,15 @@ class DashboardSession(
                 try {
                     val status = terminal.await()
                     if (status is ReceptionStatus.Failed) throw status.cause
+                    if (dataset != null && count != dataset.frameCount.toLong())
+                        throw IOException("Кількість кадрів відео не відповідає Ground Truth")
                 } finally {
                     receiver.cancelAndJoin()
                     terminal.cancel()
                 }
             }
         } finally {
+            localizer?.close()
             changes.close()
             buffers.close()
             withContext(NonCancellable) {
@@ -214,6 +258,7 @@ class DashboardSession(
 /** Session-local buffers; callback backpressure guarantees exclusive use. */
 private class SessionBuffers : AutoCloseable {
     val affine = Mat()
+    val identity = Mat.eye(2, 3, CvType.CV_64F)
     val homography = Mat()
     val output = Mat()
     val reference = Mat()
@@ -237,7 +282,7 @@ private class SessionBuffers : AutoCloseable {
         this.height = height
     }
     override fun close() {
-        affine.release(); homography.release(); output.release()
+        affine.release(); identity.release(); homography.release(); output.release()
         reference.release(); resized.release(); rgb.release()
     }
 }

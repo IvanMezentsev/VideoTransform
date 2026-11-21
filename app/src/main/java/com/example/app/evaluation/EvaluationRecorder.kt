@@ -2,6 +2,7 @@ package com.example.app.evaluation
 
 import com.example.app.model.ExperimentScenario
 import com.example.app.model.FrameMetadata
+import com.example.app.model.PoseEvaluation
 import com.example.app.model.VideoFrame
 import com.example.app.processing.ProcessedFrame
 import kotlinx.coroutines.sync.Mutex
@@ -36,7 +37,8 @@ class EvaluationRecorder(
         metadata: FrameMetadata,
         scenario: ExperimentScenario,
         processed: ProcessedFrame,
-        reference: VideoFrame? = null
+        reference: VideoFrame? = null,
+        poseEvaluation: PoseEvaluation? = null
     ): ExperimentRecord = mutex.withLock {
         check(!closed) { "Evaluation recorder is closed" }
         if (!started) {
@@ -55,7 +57,7 @@ class EvaluationRecorder(
         ExperimentRecord(
             metadata.timestampUs, metadata.frameId, scenario,
             processed.decision.transform, processed.decision.interpolation,
-            processed.processingTimeMs, quality, resources, reference?.metadata?.frameId
+            processed.processingTimeMs, quality, resources, reference?.metadata?.frameId, poseEvaluation, processed.decision
         ).also { logger.append(it) }
     }
 }

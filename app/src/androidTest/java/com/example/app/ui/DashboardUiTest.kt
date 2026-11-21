@@ -35,7 +35,7 @@ class DashboardUiTest {
                     onConfig = { state = state.copy(config = it) },
                     onScenario = { state = state.copy(config = state.config.copy(scenario = it)) },
                     onAlgorithms = { state = state.copy(controls = state.controls.copy(settings = it)) },
-                    onSpeed = {}, onRun = {}, onSave = {}, onPickFile = { pickerRequests++ })
+                    onRun = {}, onSave = {}, onPickFile = { pickerRequests++ })
             }
         }
         compose.onNodeWithTag("Dashboard").performScrollToNode(hasTestTag("Source.FILE"))
@@ -49,6 +49,13 @@ class DashboardUiTest {
         compose.runOnIdle {
             assertEquals(SourceChoice.FILE, state.config.source)
             assertEquals(ExperimentScenario.S3, state.config.scenario)
+        }
+        compose.onNodeWithTag("Dashboard").performScrollToNode(hasTestTag("Geometry.PERSPECTIVE"))
+        compose.onNodeWithText("Швидкість робота · заданий параметр", substring = true).assertDoesNotExist()
+        compose.onNodeWithTag("Geometry.PERSPECTIVE").performClick()
+        compose.runOnIdle {
+            assertEquals(com.example.app.processing.GeometryRequirement.PERSPECTIVE,
+                state.controls.settings.automaticGeometry)
         }
         compose.onNodeWithTag("Dashboard").performScrollToNode(hasText("Ручний"))
         compose.onNodeWithText("Ручний").performClick()
