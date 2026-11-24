@@ -8,6 +8,10 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
 
+enum class SimulatorVariant(val assetName: String) {
+    BASELINE("baseline"), AFFINE("affine"), PERSPECTIVE("perspective"), DYNAMIC("dynamic")
+}
+
 /** Dataset is loaded only for the matching bundled scenario, never for a user file or MJPEG. */
 class SimulatorDataset private constructor(
     val mapAsset: String,
@@ -24,12 +28,13 @@ class SimulatorDataset private constructor(
         ?.takeIf { frameId >= 0 && it.frameId == frameId }
 
     companion object {
-        fun load(context: Context, scenario: ExperimentScenario): SimulatorDataset {
+        fun load(context: Context, scenario: ExperimentScenario, variant: SimulatorVariant = SimulatorVariant.BASELINE): SimulatorDataset {
             val assets = context.applicationContext.assets
             val metadata = assets.open("dataset_metadata.json").bufferedReader().use { JSONObject(it.readText()) }
             val entry = metadata.getJSONObject("scenarios").getJSONObject(scenario.name)
-            val expectedVideo = "${scenario.name.lowercase()}_video.mp4"
-            require(entry.getString("video") == expectedVideo) { "Scenario video does not match metadata" }
+            val variantEntry = entry.getJSONObject("variants").getJSONObject(variant.assetName)
+            val expectedVideo = "${scenario.name.lowercase()}_${variant.assetName}_video.mp4"
+            require(variantEntry.getString("video") == expectedVideo) { "Scenario video does not match metadata" }
             val world = metadata.getJSONObject("world_size_px")
             val camera = metadata.getJSONObject("camera_size_px")
             val coordinates = metadata.getJSONObject("coordinate_system")
@@ -37,8 +42,8 @@ class SimulatorDataset private constructor(
             require(scale.isFinite() && scale > 0)
             val fps = entry.getDouble("fps")
             require(fps.isFinite() && fps > 0)
-            val array = assets.open(entry.getString("ground_truth")).bufferedReader().use { JSONArray(it.readText()) }
-            val expected = entry.getInt("frame_count")
+            val array = assets.open(variantEntry.getString("ground_truth")).bufferedReader().use { JSONArray(it.readText()) }
+            val expected = variantEntry.getInt("frame_count")
             require(array.length() == expected && expected > 0) { "Ground truth count does not match metadata" }
             val frames = (0 until array.length()).map { index ->
                 val item = array.getJSONObject(index)
@@ -52,7 +57,17 @@ class SimulatorDataset private constructor(
                     listOf(timestamp, pose.x, pose.y, pose.theta, speed, angular, lighting).all { it.isFinite() }) {
                     "Invalid ground truth for frame $index"
                 }
-                SimulatorTruth(id, timestamp, pose, speed, angular, lighting)
+                val distortion = item.getString("distortion_type")
+                require(distortion in setOf("none", "affine", "perspective")) { "Invalid distortion type for frame $index" }
+                val correction = item.getJSONArray("correction_matrix")
+                require(correction.length() == 3)
+                val coefficients = (0 until 3).flatMap { row ->
+                    val values = correction.getJSONArray(row)
+                    require(values.length() == 3)
+                    (0 until 3).map { col -> values.getDouble(col) }
+                }
+                require(coefficients.all { it.isFinite() }) { "Invalid correction matrix for frame $index" }
+                SimulatorTruth(id, timestamp, pose, speed, angular, lighting, distortion, coefficients)
             }
             val initial = metadata.getJSONObject("motion_model").getJSONObject("initial_pose")
             val initialPose = RobotPose(initial.getDouble("x"), initial.getDouble("y"), initial.getDouble("theta"))

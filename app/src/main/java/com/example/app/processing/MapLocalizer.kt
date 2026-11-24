@@ -47,9 +47,20 @@ class MapLocalizer private constructor(
     private val descriptors = Mat()
     private val keypoints = MatOfKeyPoint()
     private val emptyMask = Mat()
+    private var lastObservedMapping: List<Double>? = null
+
+    /** Estimates only observable geometric residuals using frame-to-map matches. */
+    fun observeGeometry(frame: Mat): ObservedGeometry? {
+        val identity = Mat.eye(2, 3, org.opencv.core.CvType.CV_64F)
+        try {
+            estimate(frame, identity, frame.cols(), frame.rows())
+            return lastObservedMapping?.let { ObservedGeometryEstimator.estimate(it, frame.cols(), frame.rows()) }
+        } finally { identity.release() }
+    }
 
     fun estimate(processed: Mat, sourceToProcessed: Mat, sourceWidth: Int, sourceHeight: Int): LocalizationResult {
         val started = System.nanoTime()
+        lastObservedMapping = null
         val result = estimateFrame(processed, sourceToProcessed, sourceWidth, sourceHeight)
         if (result.pose != null) {
             lastPose = result.pose
@@ -97,6 +108,10 @@ class MapLocalizer private constructor(
             val extentY = inlierPoints.maxOf { it.y } - inlierPoints.minOf { it.y }
             if (extentX < processed.cols() * 0.12 || extentY < processed.rows() * 0.12)
                 return outcome(LocalizationStatus.UNRELIABLE, matches = matches.size, inliers = accepted.size)
+
+            lastObservedMapping = (0 until 3).flatMap { row ->
+                (0 until 3).map { col -> homography.get(row, col)[0] }
+            }
 
             // H maps processed pixels -> world. Compose it with source -> processed to
             // recover the original camera center and axis, including projective settings.

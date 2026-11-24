@@ -9,6 +9,7 @@ import com.example.app.data.VideoSourceRepository
 import com.example.app.evaluation.EvaluationRecorder
 import com.example.app.evaluation.ExperimentLogger
 import com.example.app.evaluation.ImageQualityMetrics
+import com.example.app.evaluation.GeometryEvaluator
 import com.example.app.evaluation.PerformanceMonitor
 import com.example.app.model.VideoFrame
 import com.example.app.model.PoseEvaluation
@@ -67,6 +68,7 @@ class DashboardSession(
         protocolFile.writeText(JSONObject().apply {
             put("source", config.videoSource().toString())
             put("scenario", config.scenario.name)
+            put("simulator_variant", if (config.videoSource() is VideoSource.Asset) config.variant.assetName else JSONObject.NULL)
             put("rotation_degrees", config.rotationDegrees)
             put("affine_scale", config.scale)
             put("affine_translation_x_fraction", config.translationX)
@@ -80,7 +82,8 @@ class DashboardSession(
             put("localization", if (config.localizationEnabled && config.videoSource() is VideoSource.Asset) "ORB_RANSAC_LOCAL_MAP_KNOWN_INITIAL_POSE_NO_PER_FRAME_GT" else "UNAVAILABLE")
             put("motion_telemetry", if (config.videoSource() is VideoSource.Asset) "SYNCHRONIZED_SIMULATOR_V_W" else "UNAVAILABLE")
             put("motion_normalization", "abs(v)/1.0_m_s; abs(w)/0.8_rad_s; clamp_0_1")
-            put("automatic_geometry", "EXPLICIT_REQUIREMENT_NONE_IDENTITY_AFFINE_TEST_PERSPECTIVE_TEST")
+            put("automatic_geometry", "ORB_RANSAC_MAP_OBSERVABLE_RESIDUAL; 4px threshold; unavailable uses identity; GT not used")
+            put("geometry_limitation", "Known unit camera scale; absolute rotation and translation are not observable separately from robot pose")
         }.toString(2))
         val monitor = PerformanceMonitor()
         val evaluator = ImageQualityMetrics()
@@ -93,7 +96,7 @@ class DashboardSession(
         var localizer: MapLocalizer? = null
         try {
             val dataset = if (config.videoSource() is VideoSource.Asset)
-                SimulatorDataset.load(appContext, config.scenario) else null
+                SimulatorDataset.load(appContext, config.scenario, config.variant) else null
             if (dataset != null && config.localizationEnabled) localizer = MapLocalizer.create(appContext, dataset)
             currentCoroutineContext().ensureActive()
             recorder.start()
@@ -104,11 +107,8 @@ class DashboardSession(
                     repository.collectFrames { input ->
                         val frameStarted = System.nanoTime()
                         val live = controls()
-                        pipeline.configure(live.settings)
                         val change = changes.measure(input.pixels)
                         buffers.configure(config, input.pixels.cols(), input.pixels.rows())
-                        val affine = buffers.affine
-                        val homography = buffers.homography
                         val truth = if (dataset != null) {
                             require(input.pixels.cols() == dataset.frameWidth && input.pixels.rows() == dataset.frameHeight) {
                                 "Video dimensions do not match dataset metadata"
@@ -125,7 +125,23 @@ class DashboardSession(
                             item
                         } else null
                         val telemetry = truth?.let { MotionTelemetry(it.speedMetersPerSecond, it.angularSpeedRadiansPerSecond) }
+                        if (dataset != null && live.settings.mode == SelectionMode.AUTOMATIC && localizer == null)
+                            localizer = MapLocalizer.create(appContext, dataset)
+                        val observed = if (live.settings.mode == SelectionMode.AUTOMATIC)
+                            localizer?.observeGeometry(input.pixels) else null
+                        val geometry = observed?.geometry ?: GeometryRequirement.NONE
+                        pipeline.configure(live.settings.copy(automaticGeometry = geometry))
+                        val automatic = live.settings.mode == SelectionMode.AUTOMATIC
+                        val affine = if (automatic && observed != null) buffers.autoAffine else buffers.affine
+                        val homography = if (automatic && observed != null) buffers.autoHomography else buffers.homography
+                        if (automatic && observed != null) {
+                            buffers.autoAffine.create(2, 3, CvType.CV_64F)
+                            buffers.autoAffine.put(0, 0, *observed.matrix.take(6).toDoubleArray())
+                            buffers.autoHomography.create(3, 3, CvType.CV_64F)
+                            buffers.autoHomography.put(0, 0, *observed.matrix.toDoubleArray())
+                        }
                         val selectionInputs = SelectionInputs.fromTelemetry(telemetry, change, max(cpuLoad, workPressure))
+                            .copy(observedGeometry = observed)
                             pipeline.process(
                                 input.pixels, affine, homography, input.pixels.size(),
                                 selectionInputs, outputBuffer = buffers.output
@@ -133,7 +149,17 @@ class DashboardSession(
                                 val evaluationStarted = System.nanoTime()
                                 val activeAffine = if (processed.decision.mode == SelectionMode.AUTOMATIC &&
                                     processed.decision.geometry == GeometryRequirement.NONE) buffers.identity else affine
-                                val poseEvaluation = if (dataset != null && localizer != null) {
+                                val appliedMatrix = if (processed.decision.transform == TransformType.AFFINE) activeAffine else homography
+                                val coefficients = (0 until 3).flatMap { row ->
+                                    (0 until 3).map { col ->
+                                        if (row < appliedMatrix.rows()) appliedMatrix.get(row, col)[0]
+                                        else if (col == 2) 1.0 else 0.0
+                                    }
+                                }
+                                val geometryEvaluation = truth?.correctionMatrix?.let {
+                                    GeometryEvaluator.evaluate(it, coefficients, input.pixels.cols(), input.pixels.rows())
+                                }
+                                val poseEvaluation = if (dataset != null && localizer != null && config.localizationEnabled) {
                                     val matrix = if (processed.decision.transform == TransformType.AFFINE) activeAffine else homography
                                     val estimate = requireNotNull(localizer).estimate(
                                         processed.pixels, matrix, input.pixels.cols(), input.pixels.rows()
@@ -153,7 +179,9 @@ class DashboardSession(
                                 val record = outputLock.withLock {
                                         recorder.record(
                                             input.metadata, config.scenario, processed,
-                                            referencePixels?.let { VideoFrame(it, input.metadata) }, poseEvaluation
+                                            referencePixels?.let { VideoFrame(it, input.metadata) }, poseEvaluation,
+                                            groundTruthDistortion = truth?.distortionType,
+                                            geometryEvaluation = geometryEvaluation
                                         )
                                 }
                                 val evaluationMs = (System.nanoTime() - evaluationStarted) / 1_000_000.0
@@ -260,6 +288,8 @@ private class SessionBuffers : AutoCloseable {
     val affine = Mat()
     val identity = Mat.eye(2, 3, CvType.CV_64F)
     val homography = Mat()
+    val autoAffine = Mat()
+    val autoHomography = Mat()
     val output = Mat()
     val reference = Mat()
     val resized = Mat()
@@ -282,7 +312,7 @@ private class SessionBuffers : AutoCloseable {
         this.height = height
     }
     override fun close() {
-        affine.release(); identity.release(); homography.release(); output.release()
+        affine.release(); identity.release(); homography.release(); autoAffine.release(); autoHomography.release(); output.release()
         reference.release(); resized.release(); rgb.release()
     }
 }

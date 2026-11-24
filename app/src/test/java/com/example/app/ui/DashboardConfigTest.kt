@@ -1,6 +1,7 @@
 package com.example.app.ui
 
 import com.example.app.data.VideoSource
+import com.example.app.data.SimulatorVariant
 import com.example.app.model.ExperimentScenario
 import org.junit.Assert.*
 import org.junit.Test
@@ -9,13 +10,13 @@ class DashboardConfigTest {
     @Test fun firstLaunchUsesBundledDemoWithoutDocumentSelection() {
         val config = DashboardConfig()
         assertEquals(SourceChoice.FILE, config.source)
-        assertEquals("s2_video.mp4", (config.videoSource() as VideoSource.Asset).path)
+        assertEquals("s2_baseline_video.mp4", (config.videoSource() as VideoSource.Asset).path)
     }
 
     @Test fun allScenariosSelectTheirBundledDemo() {
         ExperimentScenario.entries.forEach { scenario ->
             val config = DashboardConfig().selectDemo(scenario)
-            assertEquals("${scenario.name.lowercase()}_video.mp4", (config.videoSource() as VideoSource.Asset).path)
+            assertEquals("${scenario.name.lowercase()}_baseline_video.mp4", (config.videoSource() as VideoSource.Asset).path)
         }
     }
 
@@ -27,6 +28,16 @@ class DashboardConfigTest {
             assertNull(changed.fileUri)
             assertNull(changed.fileName)
             assertEquals(scenario, changed.scenario)
+        }
+    }
+
+    @Test fun everyScenarioAndVariantSelectsItsMatchingAsset() {
+        ExperimentScenario.entries.forEach { scenario ->
+            SimulatorVariant.entries.forEach { variant ->
+                val config = DashboardConfig(scenario = scenario, variant = variant)
+                assertEquals("${scenario.name.lowercase()}_${variant.assetName}_video.mp4",
+                    (config.videoSource() as VideoSource.Asset).path)
+            }
         }
     }
 

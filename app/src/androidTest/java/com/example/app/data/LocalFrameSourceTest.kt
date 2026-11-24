@@ -33,7 +33,7 @@ class LocalFrameSourceTest {
             val count = 24
             val started = System.nanoTime()
             try {
-                reader.read(VideoSource.Asset("s2_video.mp4", realtime = false)) { frame ->
+                reader.read(VideoSource.Asset("s2_baseline_video.mp4", realtime = false)) { frame ->
                     assertNotEquals(Looper.getMainLooper(), Looper.myLooper())
                     assertEquals(frames.toLong(), frame.metadata.frameId)
                     assertTrue(frame.metadata.timestampUs >= previousPts)
@@ -54,7 +54,7 @@ class LocalFrameSourceTest {
                 val rgba = Mat()
                 val bgr = Mat()
                 try {
-                    context.assets.open("s2_video.mp4").use { input ->
+                    context.assets.open("s2_baseline_video.mp4").use { input ->
                         file.outputStream().use { input.copyTo(it) }
                     }
                     retriever.setDataSource(file.absolutePath)
@@ -76,7 +76,7 @@ class LocalFrameSourceTest {
                 "decode $count frames: MediaCodec including asset copy=$codecMs ms; retriever decode-only=$retrieverMs ms")
             var restarted = false
             try {
-                reader.read(VideoSource.Asset("s2_video.mp4", realtime = false)) {
+                reader.read(VideoSource.Asset("s2_baseline_video.mp4", realtime = false)) {
                     assertEquals(0L, it.metadata.frameId)
                     restarted = true
                     throw EnoughFrames()

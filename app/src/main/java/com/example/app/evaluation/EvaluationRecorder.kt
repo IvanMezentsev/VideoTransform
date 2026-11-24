@@ -38,7 +38,9 @@ class EvaluationRecorder(
         scenario: ExperimentScenario,
         processed: ProcessedFrame,
         reference: VideoFrame? = null,
-        poseEvaluation: PoseEvaluation? = null
+        poseEvaluation: PoseEvaluation? = null,
+        groundTruthDistortion: String? = null,
+        geometryEvaluation: GeometryEvaluation? = null
     ): ExperimentRecord = mutex.withLock {
         check(!closed) { "Evaluation recorder is closed" }
         if (!started) {
@@ -57,7 +59,7 @@ class EvaluationRecorder(
         ExperimentRecord(
             metadata.timestampUs, metadata.frameId, scenario,
             processed.decision.transform, processed.decision.interpolation,
-            processed.processingTimeMs, quality, resources, reference?.metadata?.frameId, poseEvaluation, processed.decision
+            processed.processingTimeMs, quality, resources, reference?.metadata?.frameId, poseEvaluation, processed.decision, groundTruthDistortion, geometryEvaluation
         ).also { logger.append(it) }
     }
 }

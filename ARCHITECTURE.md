@@ -76,13 +76,16 @@ and must be released. GroundTruth.homography maps source pixels to reference pix
 
 ## Adaptive selection and geometric processing
 
-Automatic geometry is selected from an explicit correction requirement: NONE uses a
-true 2x3 identity matrix with warpAffine; AFFINE uses the configured test affine matrix;
-PERSPECTIVE uses the configured test homography. NONE is the default for the orthographic
-simulator. Motion does not imply perspective. Test matrices are user-defined experiments,
-not automatically detected or calibrated corrections. An explicitly required but
-unavailable transform fails; no silent substitution occurs. Manual mode honors the
-user's transform and interpolation regardless of automatic correction settings.
+In the dashboard, automatic geometry uses ORB/RANSAC matching against the known map.
+The frame-to-map homography is decomposed into a unit-scale orthographic camera at the
+observed image centre and orientation, plus a residual correction. Corner deviations
+above 4 px select affine or perspective; otherwise identity is used. The threshold is
+uncalibrated. Failed matches and sources without a map use identity and report UNAVAILABLE.
+Manual mode retains the user-configured test transformations. Simulated frame GT is not
+input to geometry estimation. Absolute translation and rotation distortions are inseparable
+from camera pose without additional information; the estimate is only a residual and does
+not claim to recover the simulator's full correction matrix. Motion does not imply perspective.
+The automatic map matcher runs even if pose evaluation is disabled and adds overhead.
 
 S1–S6 load synchronized v and w from their JSON even when localization is disabled.
 Linear motion = clamp(abs(v)/(1 m/s), 0, 1); angular motion =
@@ -236,10 +239,21 @@ to MediaExtractor.setDataSource(context, uri, null) on Dispatchers.IO; no real
 filesystem path is inferred and no broad storage permission is requested.
 The app takes a persistable read grant when offered by the provider. Cancelling the
 picker preserves the existing selection. The chosen display name is queried on IO.
-The initial source is Файл with bundled demo S2 (assets/s2_video.mp4); no phone file
-selection is needed to start. In file mode S1–S6 select assets/s1_video.mp4 through
-assets/s6_video.mp4 and clear any custom URI. Selecting a phone video overrides the
-demo until another scenario is pressed. In network mode S1–S6 select the server URL.
+The initial source is Файл with bundled demo S2 baseline (assets/s2_baseline_video.mp4).
+In file mode S1–S6 select the scenario; baseline, affine, perspective and dynamic select
+the corresponding video and synchronized JSON from dataset_metadata.json. Choosing a
+scenario or variant clears a custom URI. The selected variant is recorded in protocol.json.
+In network mode S1–S6 select the server URL; variants apply only to bundled assets.
+The new dataset has 180 frames per video. Existing 300-frame results are not directly
+comparable. The automatic geometric estimator uses the bundled map and initial pose,
+not the simulated distortion label or matrices. CSV logs the evaluation-only distortion
+label, observation availability and residuals. It also records correction_rmse_px,
+the RMS displacement between the applied and simulator correction matrices at a 5x5
+image grid; reference points mapped outside the original image are omitted and
+correction_samples records the remaining count. This diagnostic includes unobservable
+absolute translation/rotation and is not a pose error. It is computed after selection;
+the simulator correction matrix is never an estimator input. Results need calibration and
+comparison across complete scenarios before any accuracy or real-time claims.
 The UI labels the active input as Демо or Власний файл. No extra filename fields or
 per-asset buttons are shown. Read/decode failures are shown in the UI.
 The data module also retains LocalFile support for programmatic consumers.
@@ -249,12 +263,11 @@ landmarks; no independent reference image sequence is bundled.
 The dashboard affine matrix combines centered rotation (-180..180 degrees), uniform
 scale (0.25..3), then X/Y translation (-1..1 of frame width/height; positive right/down).
 The perspective matrix is independently constructed as identity with an x perspective
-term: [1,0,0; 0,1,0; perspective/width,0,1]. It never includes affine parameters,
-in manual or adaptive mode. Output dimensions stay fixed, so transformed edges can
-be clipped and uncovered pixels are black. Geometry parameters are included in the
-exported protocol. These are explicit test transformations, not calibration estimates. Releasing
-a geometry slider commits it and starts a new session; algorithm mode, interpolation,
-and the explicit automatic geometry requirement change live without reconnecting.
+term: [1,0,0; 0,1,0; perspective/width,0,1]. These matrices are used in manual
+mode only. Automatic mode uses the independently estimated residual matrix. Output
+dimensions stay fixed, so transformed edges can be clipped and uncovered pixels are
+black. Geometry parameters are included in the exported protocol. Releasing a geometry
+slider commits it and starts a new session; algorithm controls can change live.
 A source, scenario, geometry or comparison change starts a fresh experiment file.
 
 Comparison defaults to OFF to avoid a second expensive warp and quality work in live

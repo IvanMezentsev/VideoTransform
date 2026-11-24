@@ -11,7 +11,11 @@ import kotlin.math.sin
 data class RobotPose(val x: Double, val y: Double, val theta: Double)
 data class SimulatorTruth(
     val frameId: Long, val timestampSeconds: Double, val pose: RobotPose,
-    val speedMetersPerSecond: Double, val angularSpeedRadiansPerSecond: Double, val lighting: Double
+    val speedMetersPerSecond: Double, val angularSpeedRadiansPerSecond: Double, val lighting: Double,
+    /** Evaluation only; never used to select a transform. */
+    val distortionType: String? = null,
+    /** Distorted-to-original mapping, for evaluation only. */
+    val correctionMatrix: List<Double>? = null
 )
 data class LocalizationResult(
     val status: LocalizationStatus,

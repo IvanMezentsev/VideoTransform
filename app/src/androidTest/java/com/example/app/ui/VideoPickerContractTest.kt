@@ -39,7 +39,7 @@ class VideoPickerContractTest {
             compose.onNodeWithTag("Source.FILE").performClick()
             compose.onNodeWithTag("PickVideoFile").performClick()
             compose.runOnIdle { assertEquals(1, monitor.hits) }
-            compose.onNodeWithText("Демо: s2_video.mp4").assertIsDisplayed()
+            compose.onNodeWithText("Демо: s2_baseline_video.mp4").assertIsDisplayed()
             compose.onNodeWithTag("Dashboard").performScrollToNode(hasTestTag("RunButton"))
             compose.onNodeWithTag("RunButton").assertIsEnabled()
             compose.onNodeWithTag("RunButton").performClick()

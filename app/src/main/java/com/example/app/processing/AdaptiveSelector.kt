@@ -35,7 +35,9 @@ data class SelectionInputs(
     val angularSpeed: Double? = null,
     val telemetry: MotionTelemetry? = null,
     val affineAvailable: Boolean = true,
-    val perspectiveAvailable: Boolean = true
+    val perspectiveAvailable: Boolean = true,
+    /** Null when visual geometry cannot be estimated reliably. */
+    val observedGeometry: ObservedGeometry? = null
 ) {
     init {
         require(listOfNotNull(robotSpeed, angularSpeed, frameChange, systemLoad)

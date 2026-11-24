@@ -1,0 +1,8462 @@
+[
+  {
+    "frame_id": 0,
+    "timestamp_s": 0.03333333333333333,
+    "x": 1503.3333333333333,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "c098ff87428f21047a7bbb0ab2000ecfa4228c60bd7838ae23b4fb06e8dba075",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 1,
+    "timestamp_s": 0.06666666666666667,
+    "x": 1506.6666666666665,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "604ed94b6ce1487cf3b8c8829cc6e3d1649912ecf2ab16478884c699c1a543dd",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 2,
+    "timestamp_s": 0.1,
+    "x": 1509.9999999999998,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "b4cd3a2fef4fba22d00ef4a36072b932cad9352bcd6f9973e978c9189e1c31a0",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 3,
+    "timestamp_s": 0.13333333333333333,
+    "x": 1513.333333333333,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "85657cd8e751850af0fdf0f48b94bb5010f3f2543b6b7c9ea5f3862968a25adb",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 4,
+    "timestamp_s": 0.16666666666666666,
+    "x": 1516.6666666666663,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "b49b2f4d48af0e529979a2b442929426a43883dc1d3760537e18b4925bd5a4ae",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 5,
+    "timestamp_s": 0.2,
+    "x": 1519.9999999999995,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "71f6b6601a11e309f7851f740ea6456642e27f2ed0a476e817bbaf18bd10c5de",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 6,
+    "timestamp_s": 0.23333333333333334,
+    "x": 1523.3333333333328,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "f0f658ab4b7e85ba81b2178e6877c2aaf3d7a136d19086cab1df57f9b57fb129",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 7,
+    "timestamp_s": 0.26666666666666666,
+    "x": 1526.666666666666,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "efbd314bdcdd8691c4a09763d7b0e48aed7ae6de8b417f6cf4e5a0bc579ebed3",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 8,
+    "timestamp_s": 0.3,
+    "x": 1529.9999999999993,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "e055874b4f6a01d02f3a7781095a0a1f41d79565b5d24626bee2796d66bec7b7",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 9,
+    "timestamp_s": 0.3333333333333333,
+    "x": 1533.3333333333326,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "136271780dfc4c56298dbb86694633f8fe75f7adabfc4a6d580ae471cc4c796c",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 10,
+    "timestamp_s": 0.36666666666666664,
+    "x": 1536.6666666666658,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "ba1c5a40da5310063e6c518001527d9b6c428da77b0c8d2e804095c870156e43",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 11,
+    "timestamp_s": 0.4,
+    "x": 1539.999999999999,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "a5c7eee31933102e12cf5e15f1d28f1804f87c48dd2a3cf2ff262bcb7b51fb80",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 12,
+    "timestamp_s": 0.43333333333333335,
+    "x": 1543.3333333333323,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "219c18e6382ba4af5286582216e934d7dbe200bfa5dbe36c0235862723bf1ca0",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 13,
+    "timestamp_s": 0.4666666666666667,
+    "x": 1546.6666666666656,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "7da467c4bfede1627a17210cffcf2d7569b7f8f8d983ac7c01341d64c71cc0f2",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 14,
+    "timestamp_s": 0.5,
+    "x": 1549.9999999999989,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "ba0e752b7831a4616af6e86a52955618bc0a0b141fedc7baea9715abeb7932e2",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 15,
+    "timestamp_s": 0.5333333333333333,
+    "x": 1553.3333333333321,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "7ebfeb0c2fa03c83ec7c6c8f9412513b035979c15693b065c464f73cf27ac81e",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 16,
+    "timestamp_s": 0.5666666666666667,
+    "x": 1556.6666666666654,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "32908dc69d04496e28146d93fc7495d25d923956a4f3f2c3b3e8e5f4ca9c9c52",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 17,
+    "timestamp_s": 0.6,
+    "x": 1559.9999999999986,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "c0a56ff88d4298ef649cca99d9a20339382bd06c1adb9755da773f04a81cd05f",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 18,
+    "timestamp_s": 0.6333333333333333,
+    "x": 1563.333333333332,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "6ff61492cee48b72c9c1d66a4f0042618290af23bb1116a73e2d904e62787e6a",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 19,
+    "timestamp_s": 0.6666666666666666,
+    "x": 1566.6666666666652,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "7b0bab9b579380c8ddc110f7956fc35cdff9377681a896a036831cf27530154c",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 20,
+    "timestamp_s": 0.7,
+    "x": 1569.9999999999984,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "f6120a2da9fe3040de9a553944237d45d16fbebbfb2519d7942028d362d41abe",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 21,
+    "timestamp_s": 0.7333333333333333,
+    "x": 1573.3333333333317,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "5a97a913aec0ded79b8fd1b6826eebe27d1fc5cdfd43568f59e910414da11180",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 22,
+    "timestamp_s": 0.7666666666666666,
+    "x": 1576.666666666665,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "f6cc460b70e41f48923ca214be2c2e7dae9ccfaa7b97b499a60acae9954c505f",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 23,
+    "timestamp_s": 0.8,
+    "x": 1579.9999999999982,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "e57268eb8c051228bf2f914ad7856e03dd4f1911e94ca49891e800a641166792",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 24,
+    "timestamp_s": 0.8333333333333334,
+    "x": 1583.3333333333314,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "5781916b627cc62bce530a3608308bf1f8d9879770cb8cecf1147f154ed672e4",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 25,
+    "timestamp_s": 0.8666666666666667,
+    "x": 1586.6666666666647,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "b1e8d2edf1c49860a7bd6ebc5c08396bc42a032cdd6ff388654c0e6232577dda",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 26,
+    "timestamp_s": 0.9,
+    "x": 1589.999999999998,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "72319260cbe293ff3fd0ab8dab6e5d1be1cca3123b06fccc88a12c5bc11c23e1",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 27,
+    "timestamp_s": 0.9333333333333333,
+    "x": 1593.3333333333312,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "897afb18077bc5517bd3e5b77249a5fba16feb395b4bdb89ac8b52b6c0ff1d4e",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 28,
+    "timestamp_s": 0.9666666666666667,
+    "x": 1596.6666666666645,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "4237fe57ba188b5099db3e43452caf2a71659e58996f46f8464a1534b703547f",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 29,
+    "timestamp_s": 1.0,
+    "x": 1599.9999999999977,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "61ee321ebc26fd5f680df16098bef858a0f54de61547e87368ac0c5a30f61806",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 30,
+    "timestamp_s": 1.0333333333333332,
+    "x": 1603.333333333331,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "5db0ec784f96106190be3c56aedf216cc71471454a41f1955a33e9c07f8caa02",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 31,
+    "timestamp_s": 1.0666666666666667,
+    "x": 1606.6666666666642,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "cf308889a8c19b0e3b276cdf1eeee3b2e9f7a64c3b5e128b0f736ec70cecccb6",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 32,
+    "timestamp_s": 1.1,
+    "x": 1609.9999999999975,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "16f0b3ec5b25a3b5ffd83770cd2bde1d50201f877d5ecd439924361e5e562cd3",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 33,
+    "timestamp_s": 1.1333333333333333,
+    "x": 1613.3333333333308,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "12d2b3254e1182d2a793630798bad6fc1b8e5b9c5ded3d7db27e13cf18d5723c",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 34,
+    "timestamp_s": 1.1666666666666667,
+    "x": 1616.666666666664,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "5a5625f27d5e211c9ff70870ea8fb0e13911a6198dc61107de7ce7ba0a04fcb2",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 35,
+    "timestamp_s": 1.2,
+    "x": 1619.9999999999973,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "5aaf2570cf0676dafe1eb98f247720bfb1c428fd3cebb9a2e0159a0bf0b3f1a5",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 36,
+    "timestamp_s": 1.2333333333333334,
+    "x": 1623.3333333333305,
+    "y": 1500.0,
+    "theta": 0.0,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "5d2a79ab537a1103f489c8629836ffbecc0e5940f1fea0dc8e273d738dbe1ca2",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 37,
+    "timestamp_s": 1.2666666666666666,
+    "x": 1626.666271618982,
+    "y": 1500.044441810762,
+    "theta": 0.02666666666666667,
+    "v": 1.0,
+    "w": 0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "92366d760c719e19602bac762aa6d831fe9934cd55918d2c5206d95b7c31f363",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 38,
+    "timestamp_s": 1.3,
+    "x": 1629.9968399556321,
+    "y": 1500.1777356418554,
+    "theta": 0.05333333333333334,
+    "v": 1.0,
+    "w": 0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "41eee2045909d1fbb04ad9c6352bac4ce5221b610211800d2ffffb31cf0aa9e4",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 39,
+    "timestamp_s": 1.3333333333333333,
+    "x": 1633.3226700794771,
+    "y": 1500.3997867121725,
+    "theta": 0.08,
+    "v": 1.0,
+    "w": 0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "fb85bf9cf6d734656b2b314d545e9d255717cf7413a989d4d5399ea2ba1526a3",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 40,
+    "timestamp_s": 1.3666666666666667,
+    "x": 1636.6413970959093,
+    "y": 1500.7104371280873,
+    "theta": 0.10666666666666667,
+    "v": 1.0,
+    "w": 0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "fb55425394826a34bc8921b49a53b6b90d023640a4e4d995efdc8d1a4015b8ff",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 41,
+    "timestamp_s": 1.4,
+    "x": 1639.9506611611198,
+    "y": 1501.1094659957275,
+    "theta": 0.13333333333333333,
+    "v": 1.0,
+    "w": 0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "91e04b5c7292701eee16f1c4b95a9386c76c25a4b73bc3a684122d610fef937d",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 42,
+    "timestamp_s": 1.4333333333333333,
+    "x": 1643.2481091601112,
+    "y": 1501.5965895780466,
+    "theta": 0.16,
+    "v": 1.0,
+    "w": 0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "5ac62e80fff81ffd1fd21237791a59ff9e03d59981660637ebd3a6fe2171c7ad",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 43,
+    "timestamp_s": 1.4666666666666666,
+    "x": 1646.531396379924,
+    "y": 1502.1714614965795,
+    "theta": 0.18666666666666668,
+    "v": 1.0,
+    "w": 0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "d544d6716dca708f2c9a2460cb6895e4bea4fda074d46feee17b2acae020e357",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 44,
+    "timestamp_s": 1.5,
+    "x": 1649.7981881768894,
+    "y": 1502.8336729777418,
+    "theta": 0.21333333333333335,
+    "v": 1.0,
+    "w": 0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "1ff0ddd01055fc0f123d15881759ddd8ac8dfa2c414bdaffc670bdadd6ec3322",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 45,
+    "timestamp_s": 1.5333333333333332,
+    "x": 1653.046161636722,
+    "y": 1503.5827531434963,
+    "theta": 0.24000000000000002,
+    "v": 1.0,
+    "w": 0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "a702016af6239fab3d994c769d8204819bc9ae8f622f12f92f978a8efa7360bd",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 46,
+    "timestamp_s": 1.5666666666666667,
+    "x": 1656.273007226272,
+    "y": 1504.4181693461796,
+    "theta": 0.26666666666666666,
+    "v": 1.0,
+    "w": 0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "5ddea9064ad82eeb4a6dab10d1a4e46aea2f83876930ffd659382e6e93d10f37",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 47,
+    "timestamp_s": 1.6,
+    "x": 1659.4764304357627,
+    "y": 1505.3393275472508,
+    "theta": 0.29333333333333333,
+    "v": 1.0,
+    "w": 0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "780ca16b8786bd6daec53e3ff895a9a07ba271faea37fa9b3b3273d303129d1f",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 48,
+    "timestamp_s": 1.6333333333333333,
+    "x": 1662.6541534103449,
+    "y": 1506.345572739695,
+    "theta": 0.32,
+    "v": 1.0,
+    "w": 0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "19a808d859b3e822627dbcf9eb329a8849bf5d8e4a7c36ee3cc9e24450fcbb77",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 49,
+    "timestamp_s": 1.6666666666666667,
+    "x": 1665.8039165698092,
+    "y": 1507.4361894137771,
+    "theta": 0.3466666666666667,
+    "v": 1.0,
+    "w": 0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "f872304f228e449ff7f22cd027c02885e82173412ffcb41ac299b5b8f5bc7e7d",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 50,
+    "timestamp_s": 1.7,
+    "x": 1668.923480215303,
+    "y": 1508.61040206582,
+    "theta": 0.37333333333333335,
+    "v": 1.0,
+    "w": 0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "5bbb05c6b278a65bc5634838af7632478562ccad36457be5fed791387ebf7762",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 51,
+    "timestamp_s": 1.7333333333333334,
+    "x": 1672.0106261219114,
+    "y": 1509.8673757496395,
+    "theta": 0.4,
+    "v": 1.0,
+    "w": 0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "7bc585d70e8a43072e49a2374935d5de737319e0b6bbb7b93312c1f3cebe2b2b",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 52,
+    "timestamp_s": 1.7666666666666666,
+    "x": 1675.0631591159677,
+    "y": 1511.2062166702506,
+    "theta": 0.4266666666666667,
+    "v": 1.0,
+    "w": 0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "1776ca2de8714206e28a02e1d57125a7ad6cc3642d2bb94157ae3420fb2b1b76",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 53,
+    "timestamp_s": 1.8,
+    "x": 1678.0789086359728,
+    "y": 1512.625972819416,
+    "theta": 0.45333333333333337,
+    "v": 1.0,
+    "w": 0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "05a9637f9508aa521e05bfb09423c3a86d7e5c7f41b5646fdaa8bbe82176d1aa",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 54,
+    "timestamp_s": 1.8333333333333333,
+    "x": 1681.0557302760155,
+    "y": 1514.1256346525895,
+    "theta": 0.48000000000000004,
+    "v": 1.0,
+    "w": 0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "e1c55a47b201498c3deaa402733d53888ff2f61ca951089b49b2210abf235552",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 55,
+    "timestamp_s": 1.8666666666666667,
+    "x": 1683.9915073105917,
+    "y": 1515.7041358067731,
+    "theta": 0.5066666666666667,
+    "v": 1.0,
+    "w": 0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "6e5f970e5afdd41e4a4cfc30e12d396419dcfb6da261f4c29245911b0e6ae00f",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 56,
+    "timestamp_s": 1.9,
+    "x": 1686.8841521997429,
+    "y": 1517.3603538587736,
+    "theta": 0.5333333333333333,
+    "v": 1.0,
+    "w": 0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "63c058daf0fae38f11e0bc26639d24685c01c4b9d13e1f84c2cd5e4118bcf302",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 57,
+    "timestamp_s": 1.9333333333333333,
+    "x": 1689.7316080734406,
+    "y": 1519.0931111233228,
+    "theta": 0.5599999999999999,
+    "v": 1.0,
+    "w": 0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "c2b6fe416754974e344a319296d8e1de5abf33d2517ef6f52e23db79894557d0",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 58,
+    "timestamp_s": 1.9666666666666666,
+    "x": 1692.5318501941636,
+    "y": 1520.9011754904936,
+    "theta": 0.5866666666666666,
+    "v": 1.0,
+    "w": 0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "686a81f48e298c427bec27faf02965d80c59248a39b5483985124c1bb7914daa",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 59,
+    "timestamp_s": 2.0,
+    "x": 1695.282887396625,
+    "y": 1522.783261301815,
+    "theta": 0.6133333333333332,
+    "v": 1.0,
+    "w": 0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "cae23c0689449c4238865c9c81dacebaa88e61515ca9b76d41c30722df7d3602",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 60,
+    "timestamp_s": 2.033333333333333,
+    "x": 1697.982763503629,
+    "y": 1524.7380302644633,
+    "theta": 0.6399999999999998,
+    "v": 1.0,
+    "w": 0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "53823b8c667a2d7ea12bc406536ccc08c66b0658d2d03f5a5b415ff401d26444",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 61,
+    "timestamp_s": 2.0666666666666664,
+    "x": 1700.629558717047,
+    "y": 1526.7640924028815,
+    "theta": 0.6666666666666664,
+    "v": 1.0,
+    "w": 0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "edc79f010f1ccfe4cc655008dbafef92f99ab391ae133f3f1e93ff5adaa3db13",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 62,
+    "timestamp_s": 2.1,
+    "x": 1703.2213909829272,
+    "y": 1528.860007047147,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "6d0dcfb1281ad6fab3c12dca2a38c26040c08ab43b85917dc16f67565377fa78",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 63,
+    "timestamp_s": 2.1333333333333333,
+    "x": 1705.7851241283367,
+    "y": 1530.9903552511364,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "d2873e5ae25d70c035b1910f8d09fbbe23415ed05ee3bf9a48f393d9e14727c5",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 64,
+    "timestamp_s": 2.1666666666666665,
+    "x": 1708.3488572737463,
+    "y": 1533.1207034551257,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "ab4aaeaa996353821be0eaded6af3067d950bb1bd228e9398497b1d5c4316528",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 65,
+    "timestamp_s": 2.2,
+    "x": 1710.9125904191558,
+    "y": 1535.251051659115,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "c3e3ae63c251231a4d07be765ab80a1eed2649f9869dac63ba52e1fce237c293",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 66,
+    "timestamp_s": 2.2333333333333334,
+    "x": 1713.4763235645653,
+    "y": 1537.3813998631044,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "84ce97b7f083c367fc790d37868621d7bb3c3e1dc2e69137dc5609eede3ff6fd",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 67,
+    "timestamp_s": 2.2666666666666666,
+    "x": 1716.0400567099748,
+    "y": 1539.5117480670938,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "6546ab2f5d063de7ebed91586cfcf6a405d8df3b67c422ba8834ddc682c66ac2",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 68,
+    "timestamp_s": 2.3,
+    "x": 1718.6037898553843,
+    "y": 1541.6420962710831,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "16130b0a0232d4b8f337bfbc13560419fffc4cf04fa5fcea83ff72e0df4a502d",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 69,
+    "timestamp_s": 2.3333333333333335,
+    "x": 1721.1675230007938,
+    "y": 1543.7724444750725,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "00afab6db55fc528b9a7f7914004b92d9d382a38ed109e0d37d6a0d2ebee0bed",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 70,
+    "timestamp_s": 2.3666666666666667,
+    "x": 1723.7312561462033,
+    "y": 1545.9027926790618,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "493a5f409097ba64e3dc716088e6592edb528c01bbac948153dd98036dca15e4",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 71,
+    "timestamp_s": 2.4,
+    "x": 1726.2949892916129,
+    "y": 1548.0331408830511,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "93dfe8b414b3b57eb3702a355b66922330fd67cd5df51efb6e931c083231d14c",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 72,
+    "timestamp_s": 2.433333333333333,
+    "x": 1728.8587224370224,
+    "y": 1550.1634890870405,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "4f52d3469bb66df19e60a176dc9d3197c1d09b525feaeb9d2b95a45042c7636f",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 73,
+    "timestamp_s": 2.466666666666667,
+    "x": 1731.422455582432,
+    "y": 1552.2938372910298,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "c03b126b675d95b740c6a796228f2c297538291d7d7e3498fd531e51ce9749ea",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 74,
+    "timestamp_s": 2.5,
+    "x": 1733.9861887278414,
+    "y": 1554.4241854950192,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "b87cc0270dfdce5b648837dbfa91f70735f5eacd0757435d4b6ac541734fdab3",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 75,
+    "timestamp_s": 2.533333333333333,
+    "x": 1736.549921873251,
+    "y": 1556.5545336990085,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "f99601627bc25b8fd88d91c813861c75050a8c9622990bc0300b2a2a2749c9ca",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 76,
+    "timestamp_s": 2.5666666666666664,
+    "x": 1739.1136550186604,
+    "y": 1558.6848819029979,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "798be6ae1575ec44c4954a2c9ddf3d4638890a8826a8ab67ab4cd5e2f26ddd40",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 77,
+    "timestamp_s": 2.6,
+    "x": 1741.67738816407,
+    "y": 1560.8152301069872,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "8d72071f6a194b9123e3c588254524d28d9b295de4abd6505890b6d063076cec",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 78,
+    "timestamp_s": 2.6333333333333333,
+    "x": 1744.2411213094795,
+    "y": 1562.9455783109765,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "924fcc45341537c1beb410908f8abbdd8bfce756d649090ae27d5feefe384b09",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 79,
+    "timestamp_s": 2.6666666666666665,
+    "x": 1746.804854454889,
+    "y": 1565.0759265149659,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "24dce92fb7d4d0d6e4d72ba95dd4a1d2bd0c4c2d38f8cd73194dfcb71b9fd836",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 80,
+    "timestamp_s": 2.7,
+    "x": 1749.3685876002985,
+    "y": 1567.2062747189552,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "d2370d2d74587636a00f9a7b2e99453b6a1481527a896fdf37d0711c2cb348d1",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 81,
+    "timestamp_s": 2.7333333333333334,
+    "x": 1751.932320745708,
+    "y": 1569.3366229229446,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "b2a248f65e5236223f5fdf71cfae78d6d8f7d2ecf78734a6a1c3e16fc77ad89f",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 82,
+    "timestamp_s": 2.7666666666666666,
+    "x": 1754.4960538911175,
+    "y": 1571.466971126934,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "117a5587a4de2392a385eb6c7f83192c45f74722754c2c1726be092f62e9e51f",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 83,
+    "timestamp_s": 2.8,
+    "x": 1757.059787036527,
+    "y": 1573.5973193309233,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "8de10f3bb53fa9e7cdc28f97857ff596a8332b30a39bd95984601b584d70960c",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 84,
+    "timestamp_s": 2.8333333333333335,
+    "x": 1759.6235201819366,
+    "y": 1575.7276675349126,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "587bf09505c4966d4e2ffbf009431b4d928441428b0e6fb50630e6a16fc945aa",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 85,
+    "timestamp_s": 2.8666666666666667,
+    "x": 1762.187253327346,
+    "y": 1577.858015738902,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "adbf67a18d5e2916c461797454601d637b82cfb39c081ac77abb9e20dbc9ed7b",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 86,
+    "timestamp_s": 2.9,
+    "x": 1764.7509864727556,
+    "y": 1579.9883639428913,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "ac5448f5877bf6fc1fb07b91416b85e0ae45ef5ed0ece07b675b28f455892035",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 87,
+    "timestamp_s": 2.933333333333333,
+    "x": 1767.314719618165,
+    "y": 1582.1187121468806,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "cbc8afba761cb220c0f38f290ab5af6de6ee899d961ad3a8d4707445c6c395b2",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 88,
+    "timestamp_s": 2.966666666666667,
+    "x": 1769.8784527635746,
+    "y": 1584.24906035087,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "0e4fcf7ed5585f9e5bfe1094e93a49cee1a16d742355113b8fb5bcdcd285ac1c",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 89,
+    "timestamp_s": 3.0,
+    "x": 1772.4421859089841,
+    "y": 1586.3794085548593,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "22cb6900435517cfd3d5fb2ea8722ad7aa88b53d345b398606c7a403c029bc10",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 90,
+    "timestamp_s": 3.033333333333333,
+    "x": 1775.0059190543936,
+    "y": 1588.5097567588487,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "e14ce326290bbb4728d1c8fad1700030fdd86773b92d5886aa23bd60deccc2ab",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 91,
+    "timestamp_s": 3.0666666666666664,
+    "x": 1777.5696521998032,
+    "y": 1590.640104962838,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "5ffe49f769f0632fd570a9a3c1a0078058863154d4a1a85083cb9239bb758f9d",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 92,
+    "timestamp_s": 3.1,
+    "x": 1780.1333853452127,
+    "y": 1592.7704531668273,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "65dada5efb3ba5849556ff08927f417f912dc53d04c51ba0c6a049da04777c4d",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 93,
+    "timestamp_s": 3.1333333333333333,
+    "x": 1782.6971184906222,
+    "y": 1594.9008013708167,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "9ff71692021af8933fbfc78209f154fd858de13f9c3371fea8a3c0337929d5d1",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 94,
+    "timestamp_s": 3.1666666666666665,
+    "x": 1785.2608516360317,
+    "y": 1597.031149574806,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "a898c6349f4f38948e18d0419eaa329f33b52104ce4e93c93fb478c036129e93",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 95,
+    "timestamp_s": 3.2,
+    "x": 1787.8245847814412,
+    "y": 1599.1614977787954,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "c925092d2017befe27c99e5718bfbc0512643d00e21d6d17e36ba98a9c5fb9cf",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 96,
+    "timestamp_s": 3.2333333333333334,
+    "x": 1790.3883179268507,
+    "y": 1601.2918459827847,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "f6e98ec9d9eb20df9f2a4d2d6f048ab6941b6f9f257ce140b586b251d1fb4d2e",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 97,
+    "timestamp_s": 3.2666666666666666,
+    "x": 1792.9520510722602,
+    "y": 1603.422194186774,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "c3306c5d9fa31eaa0ed99f79d77388b3c1fd5efd2b4e23d3934199104e338126",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 98,
+    "timestamp_s": 3.3,
+    "x": 1795.5157842176698,
+    "y": 1605.5525423907634,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "34af503abe9cde1796ffb6a5080c6e0f3f6e3ba0df21a5c50bc72dada7295359",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 99,
+    "timestamp_s": 3.3333333333333335,
+    "x": 1798.0795173630793,
+    "y": 1607.6828905947527,
+    "theta": 0.693333333333333,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "68366d3adc62b9cd64484aaa958caa47190a41df870a896a277f943500baada0",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 100,
+    "timestamp_s": 3.3666666666666667,
+    "x": 1800.6713496289594,
+    "y": 1609.7788052390183,
+    "theta": 0.6666666666666664,
+    "v": 1.0,
+    "w": -0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "4c3770a224599fac7f8bf6ae8b240e0820fb1ef51c95ba1bb89f2ebb40cdf1b4",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 101,
+    "timestamp_s": 3.4,
+    "x": 1803.3181448423775,
+    "y": 1611.8048673774365,
+    "theta": 0.6399999999999998,
+    "v": 1.0,
+    "w": -0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "1c5a83eecaa27b2894ccd117bea2585bbbe6c67e6e9028010392c9ca9df59f98",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 102,
+    "timestamp_s": 3.433333333333333,
+    "x": 1806.0180209493815,
+    "y": 1613.7596363400849,
+    "theta": 0.6133333333333332,
+    "v": 1.0,
+    "w": -0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "16ffcb897d184148045ffe84bdb7b804099adda1a7dddc63954c141434711ae2",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 103,
+    "timestamp_s": 3.466666666666667,
+    "x": 1808.769058151843,
+    "y": 1615.6417221514062,
+    "theta": 0.5866666666666666,
+    "v": 1.0,
+    "w": -0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "d37427597d88251e18726cc975a353b9b7d9e6d5bd4c57cabf31b4c07152c129",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 104,
+    "timestamp_s": 3.5,
+    "x": 1811.569300272566,
+    "y": 1617.449786518577,
+    "theta": 0.5599999999999999,
+    "v": 1.0,
+    "w": -0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "3244694fe60f1c530e1d4cdfabdec632cd5a9dc662cbae78b38a397ad4643132",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 105,
+    "timestamp_s": 3.533333333333333,
+    "x": 1814.4167561462637,
+    "y": 1619.1825437831262,
+    "theta": 0.5333333333333333,
+    "v": 1.0,
+    "w": -0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "7412a3ca6b6c1f03a6404941387ddcd06bc1f5750628661a93c5259c47b9d5fd",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 106,
+    "timestamp_s": 3.5666666666666664,
+    "x": 1817.3094010354148,
+    "y": 1620.8387618351267,
+    "theta": 0.5066666666666667,
+    "v": 1.0,
+    "w": -0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "a7dd3479b8936542c2e2e1a8ad965b4396c3b258f6ace831197d01207e6a2d9a",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 107,
+    "timestamp_s": 3.6,
+    "x": 1820.245178069991,
+    "y": 1622.4172629893103,
+    "theta": 0.48000000000000004,
+    "v": 1.0,
+    "w": -0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "d4f1b80e916913a1a88463eaf17469df8d521df14956b0de89dbbc95835da193",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 108,
+    "timestamp_s": 3.6333333333333333,
+    "x": 1823.2219997100337,
+    "y": 1623.916924822484,
+    "theta": 0.45333333333333337,
+    "v": 1.0,
+    "w": -0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "7c87f03e6726da87faa0ddf3659202458cb9b52cefdf7e105e2aa903688b48b7",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 109,
+    "timestamp_s": 3.6666666666666665,
+    "x": 1826.2377492300388,
+    "y": 1625.3366809716492,
+    "theta": 0.4266666666666667,
+    "v": 1.0,
+    "w": -0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "034e18e0d8453e84d60970fa97b549d6abb739e8d2190759592e5ce34432db7a",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 110,
+    "timestamp_s": 3.6999999999999997,
+    "x": 1829.290282224095,
+    "y": 1626.6755218922603,
+    "theta": 0.4,
+    "v": 1.0,
+    "w": -0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "1c2dc6bac7f0ef346ed83499f2e0c587bfad2cd3e1753e29cbbd6965f7836a03",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 111,
+    "timestamp_s": 3.7333333333333334,
+    "x": 1832.3774281307035,
+    "y": 1627.9324955760799,
+    "theta": 0.37333333333333335,
+    "v": 1.0,
+    "w": -0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "396fe009d7b7ef9cd265c600264aff4ba312998f1559aa6ad24d076e16211e06",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 112,
+    "timestamp_s": 3.7666666666666666,
+    "x": 1835.4969917761973,
+    "y": 1629.1067082281227,
+    "theta": 0.3466666666666667,
+    "v": 1.0,
+    "w": -0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "921c1df7d56c98084c1166cd6e5ba0b74da8c9adc39aa0fcc33fa4919eed5973",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 113,
+    "timestamp_s": 3.8,
+    "x": 1838.6467549356616,
+    "y": 1630.1973249022049,
+    "theta": 0.32,
+    "v": 1.0,
+    "w": -0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "83286eb412ec6dcada2931b2b6de24ea0528bd18b5f5da074aac9683d3b1cb5a",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 114,
+    "timestamp_s": 3.8333333333333335,
+    "x": 1841.8244779102438,
+    "y": 1631.203570094649,
+    "theta": 0.29333333333333333,
+    "v": 1.0,
+    "w": -0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "53f96b390d9d40fd251983c891a778c2c88c58745a803085c9442201cff03376",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 115,
+    "timestamp_s": 3.8666666666666667,
+    "x": 1845.0279011197345,
+    "y": 1632.1247282957202,
+    "theta": 0.26666666666666666,
+    "v": 1.0,
+    "w": -0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "37e60dab9d3240ca23a898296ce2219b69af6e6d26743716b3d73ccc0ab7cc6a",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 116,
+    "timestamp_s": 3.9,
+    "x": 1848.2547467092845,
+    "y": 1632.9601444984035,
+    "theta": 0.24,
+    "v": 1.0,
+    "w": -0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "5d69efa475e7ef5cd4598bf0709832d953813275f7a216fbebab2be35e351d77",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 117,
+    "timestamp_s": 3.933333333333333,
+    "x": 1851.502720169117,
+    "y": 1633.709224664158,
+    "theta": 0.21333333333333332,
+    "v": 1.0,
+    "w": -0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "190c7aef93fb0a56422192716d9cc06be8d859cd2b26857d26a334f46bfaf58f",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 118,
+    "timestamp_s": 3.966666666666667,
+    "x": 1854.7695119660825,
+    "y": 1634.3714361453203,
+    "theta": 0.18666666666666665,
+    "v": 1.0,
+    "w": -0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "8371c2a437a905c7d2ab3cda21ff5e0695615f6307b3220e1ea562a81a4ad704",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 119,
+    "timestamp_s": 4.0,
+    "x": 1858.0527991858953,
+    "y": 1634.9463080638532,
+    "theta": 0.15999999999999998,
+    "v": 1.0,
+    "w": -0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "e15cd2128c9953e0f71b27433cd60ec201e07642c7b684cd79cd9e16ee013f09",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 120,
+    "timestamp_s": 4.033333333333333,
+    "x": 1861.3502471848867,
+    "y": 1635.4334316461723,
+    "theta": 0.1333333333333333,
+    "v": 1.0,
+    "w": -0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "7f04d63428018a9cd324c74887bc20cafcb3b2654592c5e2b8b30d5b10d2f20c",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 121,
+    "timestamp_s": 4.066666666666666,
+    "x": 1864.6595112500972,
+    "y": 1635.8324605138125,
+    "theta": 0.10666666666666663,
+    "v": 1.0,
+    "w": -0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "d12eeff5ed1406740f2dcd48bae72229fc997bff92ff2f0f3fdb39df308963ae",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 122,
+    "timestamp_s": 4.1,
+    "x": 1867.9782382665294,
+    "y": 1636.1431109297273,
+    "theta": 0.07999999999999996,
+    "v": 1.0,
+    "w": -0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "3c302316689d956a0a2b118ac24811e622cac7e496aa7153e3bd73dbfb77a6a1",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 123,
+    "timestamp_s": 4.133333333333333,
+    "x": 1871.3040683903744,
+    "y": 1636.3651620000444,
+    "theta": 0.05333333333333329,
+    "v": 1.0,
+    "w": -0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "642fd9272cdf6299a89dc44d1074c7cfda6ef61b002132127b1c4f44f211535d",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 124,
+    "timestamp_s": 4.166666666666667,
+    "x": 1874.6346367270246,
+    "y": 1636.4984558311378,
+    "theta": 0.02666666666666662,
+    "v": 1.0,
+    "w": -0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "394c70ac5c574678ae228a3a457a3da6c126754bdfb263874dec62a22334bfe8",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 125,
+    "timestamp_s": 4.2,
+    "x": 1877.967575012676,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": -0.8,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "4403a624dd157da607163a300768f47152325f85e568247f063878b579983e70",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 126,
+    "timestamp_s": 4.233333333333333,
+    "x": 1881.3009083460092,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "1d54a968dd5686e2827af2c34c140afa4e8a0cd3c256595922e1005a2041c288",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 127,
+    "timestamp_s": 4.266666666666667,
+    "x": 1884.6342416793425,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "82fb090b00a31c04f60894b1b18d05d1700c9bff010c96535d843adaea4829d7",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 128,
+    "timestamp_s": 4.3,
+    "x": 1887.9675750126758,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "e0544e8abb9871259188c09ffd06f8aed9651b50410bcb92dabd7752fbc51a99",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 129,
+    "timestamp_s": 4.333333333333333,
+    "x": 1891.300908346009,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "b758416a5aafed6a31d991bd710c41b9934822378cdce208291afc7a9d4c9cb1",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 130,
+    "timestamp_s": 4.366666666666666,
+    "x": 1894.6342416793423,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "a76e00686f8c225019c0a44cf43d42a98c69d1d66da1808b9dea349fe3ec3892",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 131,
+    "timestamp_s": 4.4,
+    "x": 1897.9675750126755,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "f72ae7bfebcc0571bde27dabdafbabb858ea28aa8cad93d543260d2f3ce80b9f",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 132,
+    "timestamp_s": 4.433333333333334,
+    "x": 1901.3009083460088,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "501898998602f149eefe7c0fc3a2fc0c1b54d9226f97edc43b9956c20256c90c",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 133,
+    "timestamp_s": 4.466666666666667,
+    "x": 1904.634241679342,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "1d61f0c67595ed7d00d02d8dc5f9616f14a126882b2160de46088fdac2c33ca4",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 134,
+    "timestamp_s": 4.5,
+    "x": 1907.9675750126753,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "5962f403803f7154a3484be500efa4e65b844c411b01c130022e183bdd9861ef",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 135,
+    "timestamp_s": 4.533333333333333,
+    "x": 1911.3009083460086,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "36da9c5a5f93c0c961ea896364dfb4deb518a3f365d622a69578d8ce95046637",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 136,
+    "timestamp_s": 4.566666666666666,
+    "x": 1914.6342416793418,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "ebab4e5c12d95e457d52ffefbd327a6c23ed2f180fc2896ee5bd9320695a5408",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 137,
+    "timestamp_s": 4.6,
+    "x": 1917.967575012675,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "91658716d0201098941911829a64ecaa97ab99167443f2d89aa5062ad3fa651c",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 138,
+    "timestamp_s": 4.633333333333333,
+    "x": 1921.3009083460083,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "13d90cd242669054c645a516415374e42559f0d7c87275f6b6d5031b60276c40",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 139,
+    "timestamp_s": 4.666666666666667,
+    "x": 1924.6342416793416,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "421a1b6af331f1b2fe1f582bb6852031d7d6c59f3c9eca14621b441effc046f5",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 140,
+    "timestamp_s": 4.7,
+    "x": 1927.9675750126748,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "ddf7e2f005922d49b3d0260431cab31f17a9476b92b678d212748b4aa5b23ead",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 141,
+    "timestamp_s": 4.733333333333333,
+    "x": 1931.300908346008,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "3a88bbd923ca168c0b8b49b29d6418414589b57cb305dfdc61f07e425e0e6ce9",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 142,
+    "timestamp_s": 4.766666666666667,
+    "x": 1934.6342416793414,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "dfc86a3483c0f1b849fb4698651dc68b3c339dc1cd261754d077a4f5c83a286d",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 143,
+    "timestamp_s": 4.8,
+    "x": 1937.9675750126746,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "7688cc8f271b63d7822d20211920296aa30fdf8a09590e223c2b2f152c5defc9",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 144,
+    "timestamp_s": 4.833333333333333,
+    "x": 1941.3009083460079,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "cbab67a1b40440a43fd87dbb6dd243965c49e393a03ec111c889f674ac0750f8",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 145,
+    "timestamp_s": 4.866666666666666,
+    "x": 1944.6342416793411,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "291d268cbb0bbe2828b8fb8d7829027b6614ac92ed768db9cbea3e86ae47b759",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 146,
+    "timestamp_s": 4.9,
+    "x": 1947.9675750126744,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "4d6d21f15367e6680524e90599211493546e6a313b8cb4306877e06c324278c9",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 147,
+    "timestamp_s": 4.933333333333334,
+    "x": 1951.3009083460076,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "056850ee471e349d728ba50ac669f723df028897c07901a8be8b243c86766bd4",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 148,
+    "timestamp_s": 4.966666666666667,
+    "x": 1954.634241679341,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "3b2a309b541e8516350805357989b094d3451e72f374dea3976ca2279585f47f",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 149,
+    "timestamp_s": 5.0,
+    "x": 1957.9675750126742,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "4100319672c2c86f8af53a8a4a74ae36d74399c616559226262e10c7cd847c3a",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 150,
+    "timestamp_s": 5.033333333333333,
+    "x": 1961.3009083460074,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "1974b7b0981c69901749b77f4fdb5e0793d33a69dde4714f9e0de590b4f4978e",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 151,
+    "timestamp_s": 5.066666666666666,
+    "x": 1964.6342416793407,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "619e0781c309356fb40fd8125c20083b0a3fc0a9e54afb19bb560105974177f0",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 152,
+    "timestamp_s": 5.1,
+    "x": 1967.967575012674,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "cd734e5b25e28b495f149f92a5e55f5cda05e0aaee4cc9b5176a0895a4590886",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 153,
+    "timestamp_s": 5.133333333333333,
+    "x": 1971.3009083460072,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "468c93e96b58071d47cdd0c38d63955f15cf93d0884d75aef79ff76e5565614f",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 154,
+    "timestamp_s": 5.166666666666667,
+    "x": 1974.6342416793404,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "bda1f79e462648090261df2fdd22d174c823fecf82e296aa6520f01ed225081b",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 155,
+    "timestamp_s": 5.2,
+    "x": 1977.9675750126737,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "31d196316cb8c0c9a98c515e7a144c484a5f91260566698d5890bbc3934631a7",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 156,
+    "timestamp_s": 5.233333333333333,
+    "x": 1981.300908346007,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "63867e0a015cadd26e76128b1ce058528675b8d93fe0fca40410c7493e8892d7",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 157,
+    "timestamp_s": 5.266666666666667,
+    "x": 1984.6342416793402,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "d209fd6e223c0047a28cd965985ddac3e45c9b539c47f11a20cd1dd0c72e9295",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 158,
+    "timestamp_s": 5.3,
+    "x": 1987.9675750126735,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "bb4a7e4ea10dd18fa4731e919c3f7164b8139b5644218509dfe3ced575ececd7",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 159,
+    "timestamp_s": 5.333333333333333,
+    "x": 1991.3009083460067,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "3cdc41c4b9d9a2827c2a26800d7656cd681067801f9d2098d1c99dc33b762c85",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 160,
+    "timestamp_s": 5.366666666666666,
+    "x": 1994.63424167934,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "07698c59e8e0e4f52db480bbd62410f34ff0be97162559b819c2086095fe7b26",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 161,
+    "timestamp_s": 5.4,
+    "x": 1997.9675750126733,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "47bb43be57be8089c85a84864dc44ff36ece1c21aea145aecf283f377cad6c19",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 162,
+    "timestamp_s": 5.433333333333334,
+    "x": 2001.3009083460065,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "5ae5e053a54213678c4d9469029c7b4a6471d3ad760690f9bacae350091ec29a",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 163,
+    "timestamp_s": 5.466666666666667,
+    "x": 2004.6342416793398,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "c2861ff0faa21133ea9707871f078824eda75a7186cc25b5c19ca36bb02ff1b0",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 164,
+    "timestamp_s": 5.5,
+    "x": 2007.967575012673,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "7dbe6719612e69b132d5375d20d0431a00eb5772c819aa3d3352c116c4f07e24",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 165,
+    "timestamp_s": 5.533333333333333,
+    "x": 2011.3009083460063,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "1787f46fe9f544ab68f98c4c2fd0a9d2da4e41819bf99eef095ab7042c955604",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 166,
+    "timestamp_s": 5.566666666666666,
+    "x": 2014.6342416793395,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "7264e0204f5ad37bf92dfce231498e09aef53c92c7720f3e885ff7bd78293f56",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 167,
+    "timestamp_s": 5.6,
+    "x": 2017.9675750126728,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "d5a46dd35dfa3cc3aa8237698b03d99ddc52ce33a03580a95260ab8847f68390",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 168,
+    "timestamp_s": 5.633333333333333,
+    "x": 2021.300908346006,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "1ead750c2a33c0b945d1f83008ffb3ce49a8acffdea8108115fc0d179709cb6f",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 169,
+    "timestamp_s": 5.666666666666667,
+    "x": 2024.6342416793393,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "2ab40690ff700ac6a120a04df3b5b29c31aa0c6b1af9d5404ae3c4323a5bc122",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 170,
+    "timestamp_s": 5.7,
+    "x": 2027.9675750126726,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "b5d1650cd97970aa870d665ee36d0f3f378e3f51f41a47d91ad099fe3c9ee422",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 171,
+    "timestamp_s": 5.733333333333333,
+    "x": 2031.3009083460058,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "5c992aa179553dc83944522116b71aeaf3eebc10a24fd88fc43464f6b74bd90d",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 172,
+    "timestamp_s": 5.766666666666667,
+    "x": 2034.634241679339,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "6aa3f924ea8133506119e79aa3eaf41c063401483220de2da1392330edcacfe5",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 173,
+    "timestamp_s": 5.8,
+    "x": 2037.9675750126723,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "1ce9ac4b25151c72b562f3b0fd7bd7401b2b49fb5b4f2dcdcf751bd72da31495",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 174,
+    "timestamp_s": 5.833333333333333,
+    "x": 2041.3009083460056,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "c8ca47b494ca226a4bfbaf51c81703571f8825fa05e1d90faaaec6b6fd141e8b",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 175,
+    "timestamp_s": 5.866666666666666,
+    "x": 2044.6342416793389,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "d848408eee6a561458e72b0547c073959cb9436bc160d0ebd8a5ad72ccdf39a3",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 176,
+    "timestamp_s": 5.9,
+    "x": 2047.9675750126721,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "226106559accb9ee96d9e0b05bf4636ac4d7788a422f1570616258f309b654d2",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 177,
+    "timestamp_s": 5.933333333333334,
+    "x": 2051.3009083460056,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "8d9e156f2ce30183ce892823d5eadc80522d0960cea0bd25b63f853bbe35b514",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 178,
+    "timestamp_s": 5.966666666666667,
+    "x": 2054.634241679339,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "ffe28b689796639278981f30ac96a8a32eada5ce4a2937d944d309e04442df1e",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "frame_id": 179,
+    "timestamp_s": 6.0,
+    "x": 2057.9675750126726,
+    "y": 1636.5428976418998,
+    "theta": -4.85722573273506e-17,
+    "v": 1.0,
+    "w": 0.0,
+    "lighting": 0.7,
+    "variant": "baseline",
+    "source_frame_sha256": "a589dd114185ecec852b863ba6680524d29bbf5b79cc148de89f8754e01b10fb",
+    "distortion_type": "none",
+    "distortion_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "correction_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  }
+]

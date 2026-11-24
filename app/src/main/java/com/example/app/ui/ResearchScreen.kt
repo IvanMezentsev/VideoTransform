@@ -15,6 +15,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import com.example.app.data.SimulatorVariant
 import com.example.app.model.ExperimentScenario
 import com.example.app.model.LocalizationStatus
 import com.example.app.processing.Interpolation
@@ -149,6 +150,10 @@ private fun Telemetry(frame: DashboardFrame?, comparison: Boolean) {
             Metric("AMBE", number(quality?.ambe, 4))
             Metric("NCC", number(quality?.ncc, 4))
         }
+        record?.geometryEvaluation?.let { geometry ->
+            Text("Похибка корекції проти GT: ${number(geometry.rmsePx, 2)} px · точок: ${geometry.samples}",
+                style = MaterialTheme.typography.bodySmall)
+        }
         record?.let {
             val geometryLabel = if (it.selectionDecision?.mode == SelectionMode.AUTOMATIC &&
                 it.selectionDecision.geometry == GeometryRequirement.NONE) "Без корекції (тотожне)"
@@ -173,7 +178,7 @@ private fun LocalizationPanel(state: DashboardState, onConfig: (DashboardConfig)
                 onCheckedChange = { onConfig(config.copy(localizationEnabled = it)) })
         }
         if (!supported) {
-            Text("Для власного файлу та мережі відповідний Ground Truth не підключено.",
+            Text("Для власного файлу та мережі карта й Ground Truth не підключені; автоматичне визначення геометрії недоступне.",
                 style = MaterialTheme.typography.bodySmall)
         } else if (!config.localizationEnabled) {
             Text("Локалізацію вимкнено.", style = MaterialTheme.typography.bodySmall)
@@ -239,6 +244,19 @@ private fun SourceControls(
             Text(com.example.app.data.VideoSource.HttpMjpeg.forScenario(config.scenario).url,
                 style = MaterialTheme.typography.bodySmall)
         } else {
+            Text("Варіант демосценарію", style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SimulatorVariant.entries.forEach { variant ->
+                    FilterChip(selected = config.fileUri == null && config.variant == variant,
+                        onClick = { onConfig(config.copy(variant = variant, fileUri = null, fileName = null)) },
+                        label = { Text(when (variant) {
+                            SimulatorVariant.BASELINE -> "Без спотворення"
+                            SimulatorVariant.AFFINE -> "Афінне"
+                            SimulatorVariant.PERSPECTIVE -> "Проєктивне"
+                            SimulatorVariant.DYNAMIC -> "Змінне"
+                        }) }, modifier = Modifier.testTag("Variant.${variant.name}"))
+                }
+            }
             OutlinedButton(onClick = onPickFile, modifier = Modifier.testTag("PickVideoFile")) {
                 Text("Вибрати файл")
             }
@@ -295,19 +313,12 @@ private fun AlgorithmControls(
             }
         }
         if (settings.mode == SelectionMode.AUTOMATIC) {
-            Text("Потреба геометричної корекції", style = MaterialTheme.typography.titleSmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                GeometryRequirement.entries.forEach { geometry ->
-                    FilterChip(selected = settings.automaticGeometry == geometry,
-                        onClick = { onAlgorithms(settings.copy(automaticGeometry = geometry)) },
-                        label = { Text(when (geometry) {
-                            GeometryRequirement.NONE -> "Без корекції"
-                            GeometryRequirement.AFFINE -> "Афінна · тест"
-                            GeometryRequirement.PERSPECTIVE -> "Проєктивна · тест"
-                        }) }, modifier = Modifier.testTag("Geometry.${geometry.name}"))
-                }
-            }
-            Text("Для S1–S6 модель камери не потребує перспективної корекції. Тестові матриці задаються нижче; викривлення автоматично не визначається. Без корекції метод інтерполяції не змінює зображення.",
+            val observed = decision?.inputs?.observedGeometry
+            Text(if (decision == null) "Очікування оцінки геометрії…"
+                else if (observed == null) "Геометрію не визначено: недостатньо відповідностей або немає карти; застосовано тотожну матрицю."
+                else "Автооцінка за картою: афінне відхилення ${number(observed.affineDeviationPx, 1)} px · перспективне ${number(observed.perspectiveDeviationPx, 1)} px",
+                style = MaterialTheme.typography.bodySmall)
+            Text("Порогова оцінка експериментальна. Зсув і поворот неможливо однозначно відокремити від руху робота; абсолютна корекція не гарантована.",
                 style = MaterialTheme.typography.bodySmall)
         }
         val telemetry = decision?.inputs?.telemetry

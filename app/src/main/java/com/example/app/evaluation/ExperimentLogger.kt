@@ -24,7 +24,10 @@ data class ExperimentRecord(
     val resources: ResourceMetrics,
     val referenceFrameId: Long? = null,
     val poseEvaluation: PoseEvaluation? = null,
-    val selectionDecision: ProcessingDecision? = null
+    val selectionDecision: ProcessingDecision? = null,
+    /** Simulator label for evaluation only; never passed to the selector. */
+    val groundTruthDistortion: String? = null,
+    val geometryEvaluation: GeometryEvaluation? = null
 )
 
 /** Use File(context.filesDir, "experiments"). One new CSV per logger/experiment. */
@@ -87,7 +90,7 @@ class ExperimentLogger(
     }
 
     companion object {
-        const val HEADER = "timestamp_us;frame_id;reference_frame_id;scenario;transform;interpolation;processing_time_ms;mse;psnr_db;ssim_global;ambe;ncc_centered;ram_pss_bytes;cpu_capacity_percent;fps;java_heap_bytes;localization_status;localization_time_ms;matches;inliers;estimated_x_px;estimated_y_px;estimated_theta_rad;ground_truth_x_px;ground_truth_y_px;ground_truth_theta_rad;position_error_px;position_error_m;angle_error_deg;ground_truth_timestamp_s;speed_m_s;angular_speed_rad_s;lighting;selection_mode;geometry_requirement;decision_reason;telemetry_source;input_v_m_s;input_w_rad_s;input_linear_normalized;input_angular_normalized;input_frame_change;input_system_load;motion_signal;selection_pressure;quality_cap"
+        const val HEADER = "timestamp_us;frame_id;reference_frame_id;scenario;transform;interpolation;processing_time_ms;mse;psnr_db;ssim_global;ambe;ncc_centered;ram_pss_bytes;cpu_capacity_percent;fps;java_heap_bytes;localization_status;localization_time_ms;matches;inliers;estimated_x_px;estimated_y_px;estimated_theta_rad;ground_truth_x_px;ground_truth_y_px;ground_truth_theta_rad;position_error_px;position_error_m;angle_error_deg;ground_truth_timestamp_s;speed_m_s;angular_speed_rad_s;lighting;selection_mode;geometry_requirement;decision_reason;telemetry_source;input_v_m_s;input_w_rad_s;input_linear_normalized;input_angular_normalized;input_frame_change;input_system_load;motion_signal;selection_pressure;quality_cap;ground_truth_distortion;geometry_observation_status;affine_residual_px;perspective_residual_px;correction_rmse_px;correction_samples"
 
         internal fun encode(record: ExperimentRecord): String = with(record) {
             listOf(
@@ -108,7 +111,13 @@ class ExperimentLogger(
                 selectionDecision?.inputs?.telemetry?.angularRadiansPerSecond,
                 selectionDecision?.inputs?.robotSpeed, selectionDecision?.inputs?.angularSpeed,
                 selectionDecision?.inputs?.frameChange, selectionDecision?.inputs?.systemLoad,
-                selectionDecision?.motion, selectionDecision?.pressure, selectionDecision?.qualityCap?.name
+                selectionDecision?.motion, selectionDecision?.pressure, selectionDecision?.qualityCap?.name,
+                groundTruthDistortion,
+                if (selectionDecision?.mode == com.example.app.processing.SelectionMode.AUTOMATIC)
+                    if (selectionDecision.inputs.observedGeometry == null) "UNAVAILABLE" else "OBSERVED" else "MANUAL",
+                selectionDecision?.inputs?.observedGeometry?.affineDeviationPx,
+                selectionDecision?.inputs?.observedGeometry?.perspectiveDeviationPx,
+                geometryEvaluation?.rmsePx, geometryEvaluation?.samples
             ).joinToString(";") { value ->
                 // Spreadsheet-friendly numbers for locales using comma decimals.
                 when (value) {

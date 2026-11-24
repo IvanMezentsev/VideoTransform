@@ -50,13 +50,10 @@ class DashboardUiTest {
             assertEquals(SourceChoice.FILE, state.config.source)
             assertEquals(ExperimentScenario.S3, state.config.scenario)
         }
-        compose.onNodeWithTag("Dashboard").performScrollToNode(hasTestTag("Geometry.PERSPECTIVE"))
+        compose.onNodeWithTag("Dashboard").performScrollToNode(hasTestTag("Variant.PERSPECTIVE"))
+        compose.onNodeWithTag("Variant.PERSPECTIVE").performClick()
+        compose.runOnIdle { assertEquals(com.example.app.data.SimulatorVariant.PERSPECTIVE, state.config.variant) }
         compose.onNodeWithText("Швидкість робота · заданий параметр", substring = true).assertDoesNotExist()
-        compose.onNodeWithTag("Geometry.PERSPECTIVE").performClick()
-        compose.runOnIdle {
-            assertEquals(com.example.app.processing.GeometryRequirement.PERSPECTIVE,
-                state.controls.settings.automaticGeometry)
-        }
         compose.onNodeWithTag("Dashboard").performScrollToNode(hasText("Ручний"))
         compose.onNodeWithText("Ручний").performClick()
         compose.onNodeWithTag("Dashboard").performScrollToNode(hasText("Nearest"))

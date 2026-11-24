@@ -2,6 +2,7 @@ package com.example.app.ui
 
 import android.graphics.Bitmap
 import com.example.app.data.VideoSource
+import com.example.app.data.SimulatorVariant
 import com.example.app.evaluation.ExperimentRecord
 import com.example.app.model.ExperimentScenario
 import com.example.app.processing.SelectionSettings
@@ -11,6 +12,7 @@ enum class SourceChoice { NETWORK, FILE }
 data class DashboardConfig(
     val source: SourceChoice = SourceChoice.FILE,
     val scenario: ExperimentScenario = ExperimentScenario.S2,
+    val variant: SimulatorVariant = SimulatorVariant.BASELINE,
     val fileUri: String? = null,
     val fileName: String? = null,
     val rotationDegrees: Float = 5f,
@@ -22,7 +24,7 @@ data class DashboardConfig(
     val compareLanczos: Boolean = false,
     val localizationEnabled: Boolean = true
 ) {
-    val demoAsset: String get() = "${scenario.name.lowercase()}_video.mp4"
+    val demoAsset: String get() = "${scenario.name.lowercase()}_${variant.assetName}_video.mp4"
 
     fun selectDemo(scenario: ExperimentScenario): DashboardConfig =
         copy(scenario = scenario, fileUri = null, fileName = null)

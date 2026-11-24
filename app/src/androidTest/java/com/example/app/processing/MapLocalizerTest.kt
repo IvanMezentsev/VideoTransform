@@ -28,14 +28,14 @@ class MapLocalizerTest {
             assertTrue(OpenCvRuntime.initialize())
             val context = InstrumentationRegistry.getInstrumentation().targetContext
             val dataset = SimulatorDataset.load(context, ExperimentScenario.S2)
-            assertEquals(300, dataset.frameCount)
+            assertEquals(180, dataset.frameCount)
             assertEquals(0.01, dataset.metersPerPixel, 0.0)
-            assertNull(dataset.truthFor(300))
+            assertNull(dataset.truthFor(180))
             val localizer = MapLocalizer.create(context, dataset)
             var checked = false
             try {
                 try {
-                    LocalFrameSource(context).read(VideoSource.Asset("s2_video.mp4", realtime = false)) { frame ->
+                    LocalFrameSource(context).read(VideoSource.Asset("s2_baseline_video.mp4", realtime = false)) { frame ->
                         val truth = requireNotNull(dataset.truthFor(frame.metadata.frameId))
                         assertEquals(0L, truth.frameId)
                         val affine = Imgproc.getRotationMatrix2D(Point(319.5, 239.5), 10.0, 1.0)
