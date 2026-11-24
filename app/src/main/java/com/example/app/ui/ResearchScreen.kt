@@ -22,6 +22,7 @@ import com.example.app.processing.Interpolation
 import com.example.app.processing.GeometryRequirement
 import com.example.app.processing.ProcessingDecision
 import com.example.app.processing.OpenCvRuntime
+import com.example.app.processing.OrientationMode
 import com.example.app.processing.SelectionMode
 import com.example.app.processing.SelectionSettings
 import com.example.app.processing.TransformType
@@ -103,6 +104,7 @@ fun ResearchScreen(
             item { Telemetry(state.frame, state.config.compareLanczos) }
             item { LocalizationPanel(state, onConfig) }
             item { SourceControls(state.config, onConfig, onScenario, onPickFile) }
+            item { OrientationControls(state.config, state.frame?.record, onConfig) }
             item { AlgorithmControls(state.controls, state.frame?.record?.selectionDecision, onAlgorithms) }
             item { GeometryControls(state.config, onConfig) }
         }
@@ -274,6 +276,40 @@ private fun SourceControls(
 }
 
 @Composable
+private fun OrientationControls(
+    config: DashboardConfig,
+    record: com.example.app.evaluation.ExperimentRecord?,
+    onConfig: (DashboardConfig) -> Unit
+) {
+    val supported = config.source == SourceChoice.FILE && config.fileUri == null
+    Panel("Орієнтація робота · демосценарій") {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OrientationMode.entries.forEach { mode ->
+                FilterChip(selected = config.orientationMode == mode,
+                    enabled = supported || mode == OrientationMode.VISUAL,
+                    onClick = { onConfig(config.copy(orientationMode = mode)) },
+                    modifier = Modifier.testTag("Orientation.${mode.name}"),
+                    label = { Text(when (mode) {
+                        OrientationMode.VISUAL -> "За кадром"
+                        OrientationMode.IDEAL_GROUND_TRUTH -> "Ідеальна θ (GT)"
+                        OrientationMode.INTEGRATED_ANGULAR_VELOCITY -> "Інтегрувати w"
+                    }) })
+            }
+        }
+        Text(if (supported)
+            "Корекція орієнтації діє в адаптивному режимі. Ідеальна θ використовує Ground Truth як датчик; інтегрування — точну w симулятора та відому початкову орієнтацію. Зміна режиму починає новий експеримент."
+        else "Для мережі й власного файлу синхронізована телеметрія недоступна.",
+            style = MaterialTheme.typography.bodySmall)
+        if (record?.orientationReferenceRadians != null) {
+            Text("Орієнтація: ${number(record.orientationReferenceRadians * 180.0 / kotlin.math.PI, 2)}° · похибка відносно GT: ${number(record.orientationErrorDegrees, 3)}°",
+                style = MaterialTheme.typography.bodySmall)
+        } else if (record?.orientationStatus == "UNAVAILABLE") {
+            Text("Орієнтація недоступна.", style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
 private fun AlgorithmControls(
     controls: LiveControls,
     decision: ProcessingDecision?,
@@ -318,7 +354,7 @@ private fun AlgorithmControls(
                 else if (observed == null) "Геометрію не визначено: недостатньо відповідностей або немає карти; застосовано тотожну матрицю."
                 else "Автооцінка за картою: афінне відхилення ${number(observed.affineDeviationPx, 1)} px · перспективне ${number(observed.perspectiveDeviationPx, 1)} px",
                 style = MaterialTheme.typography.bodySmall)
-            Text("Порогова оцінка експериментальна. Зсув і поворот неможливо однозначно відокремити від руху робота; абсолютна корекція не гарантована.",
+            Text("Порогова оцінка експериментальна. Поворот можна уточнювати вибраним джерелом орієнтації; зсув залишається неоднозначним.",
                 style = MaterialTheme.typography.bodySmall)
         }
         val telemetry = decision?.inputs?.telemetry

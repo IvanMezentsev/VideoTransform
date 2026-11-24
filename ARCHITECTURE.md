@@ -78,14 +78,21 @@ and must be released. GroundTruth.homography maps source pixels to reference pix
 
 In the dashboard, automatic geometry uses ORB/RANSAC matching against the known map.
 The frame-to-map homography is decomposed into a unit-scale orthographic camera at the
-observed image centre and orientation, plus a residual correction. Corner deviations
-above 4 px select affine or perspective; otherwise identity is used. The threshold is
-uncalibrated. Failed matches and sources without a map use identity and report UNAVAILABLE.
-Manual mode retains the user-configured test transformations. Simulated frame GT is not
-input to geometry estimation. Absolute translation and rotation distortions are inseparable
-from camera pose without additional information; the estimate is only a residual and does
-not claim to recover the simulator's full correction matrix. Motion does not imply perspective.
-The automatic map matcher runs even if pose evaluation is disabled and adds overhead.
+observed image centre, plus a residual correction. VISUAL preserves the observed heading;
+IDEAL_GROUND_TRUTH explicitly uses per-frame simulator theta as an ideal sensor and is
+not a blind localization experiment. INTEGRATED_ANGULAR_VELOCITY uses known initial theta
+and exact synchronized simulator w, integrating each end-of-interval sample from t=0;
+it does not use per-frame GT theta as input. Neither mode uses the GT distortion matrix
+or label in the estimator. Exact w is idealized sensor telemetry, so results do not establish
+real-world robustness. CSV records mode, availability, reference and wrapped error vs GT.
+
+For automatic correction with a heading reference, localization evaluates the corrected
+image's center and axis; its orientation is therefore not independent of the supplied
+heading. Translation remains ambiguous because no independent position is supplied.
+Corner deviations above 4 px select affine or perspective; otherwise identity is used.
+The threshold is uncalibrated. Failed matches and sources without a map use identity
+and report UNAVAILABLE. Manual mode uses the configured test matrices. Map matching
+runs even if pose evaluation is disabled and adds overhead.
 
 S1–S6 load synchronized v and w from their JSON even when localization is disabled.
 Linear motion = clamp(abs(v)/(1 m/s), 0, 1); angular motion =
@@ -94,7 +101,8 @@ experiment parameters; clipping and thresholds require calibration and are not p
 sensor limits. Motion = max(available normalized v, normalized w, frame-change metric);
 pressure = max(process load, motion). Unknown telemetry is null, never fabricated
 as measured zero. Own video and MJPEG use frame change and load until synchronized
-telemetry is explicitly supplied. No per-frame x/y/theta is used as selector input.
+telemetry is explicitly supplied. Per-frame GT theta is used only when the explicitly
+labelled ideal-heading mode is selected; GT x/y are never selector inputs.
 
 Interpolation: pressure >= 0.90 Nearest, >= 0.70 Bilinear, >= 0.40 Bicubic, else
 Lanczos4. Recovery has 0.05 hysteresis; a configurable cap defaults to Bilinear.
@@ -245,8 +253,9 @@ the corresponding video and synchronized JSON from dataset_metadata.json. Choosi
 scenario or variant clears a custom URI. The selected variant is recorded in protocol.json.
 In network mode S1–S6 select the server URL; variants apply only to bundled assets.
 The new dataset has 180 frames per video. Existing 300-frame results are not directly
-comparable. The automatic geometric estimator uses the bundled map and initial pose,
-not the simulated distortion label or matrices. CSV logs the evaluation-only distortion
+comparable. The automatic geometric estimator uses the bundled map, initial pose and the selected
+orientation source; ideal-heading mode explicitly consumes per-frame GT theta. It never
+uses the simulated distortion label or matrices. CSV logs the evaluation-only distortion
 label, observation availability and residuals. It also records correction_rmse_px,
 the RMS displacement between the applied and simulator correction matrices at a 5x5
 image grid; reference points mapped outside the original image are omitted and
@@ -314,8 +323,10 @@ descriptors using Hamming k-NN and ratio filtering, and estimates a frame-to-map
 using RANSAC. It composes the estimated mapping with the selected source-to-processed
 warp to recover the original camera center and +x axis. Physical-size, handedness, spatial
 coverage and inlier checks reject some unreliable estimates; they do not prove correctness.
-The initial pose from dataset metadata is an explicit prior; no per-frame Ground Truth
-pose, velocity, or previous correct answer is input to localization. This is local tracking,
+The initial pose from dataset metadata is an explicit prior. The localizer receives no
+per-frame GT position; ideal-heading mode feeds GT theta to geometric correction before
+localization, and integrated-heading mode feeds exact simulator w through an integrator.
+Those orientation results are not independent of the supplied heading. This is local tracking,
 not global relocalization, and can fail after prolonged loss or a wrong estimate.
 
 On successful estimates the CSV stores estimated and simulator x/y in world pixels, theta

@@ -20,6 +20,8 @@ import com.example.app.processing.MapLocalizer
 import com.example.app.processing.GeometryRequirement
 import com.example.app.processing.SelectionMode
 import com.example.app.processing.MotionTelemetry
+import com.example.app.processing.OrientationMode
+import com.example.app.processing.AngularVelocityIntegrator
 import com.example.app.processing.SelectionInputs
 import com.example.app.processing.TransformType
 import kotlinx.coroutines.NonCancellable
@@ -79,11 +81,18 @@ class DashboardSession(
             put("quality", "8-bit grayscale; global SSIM; centered NCC")
             put("resource_sample_period_ms", 1000)
             put("automatic_target_frame_ms", 1000.0 / 30)
-            put("localization", if (config.localizationEnabled && config.videoSource() is VideoSource.Asset) "ORB_RANSAC_LOCAL_MAP_KNOWN_INITIAL_POSE_NO_PER_FRAME_GT" else "UNAVAILABLE")
+            put("localization", if (config.localizationEnabled && config.videoSource() is VideoSource.Asset) "ORB_RANSAC_LOCAL_MAP_KNOWN_INITIAL_POSE_HEADING_SOURCE_DECLARED_SEPARATELY" else "UNAVAILABLE")
             put("motion_telemetry", if (config.videoSource() is VideoSource.Asset) "SYNCHRONIZED_SIMULATOR_V_W" else "UNAVAILABLE")
             put("motion_normalization", "abs(v)/1.0_m_s; abs(w)/0.8_rad_s; clamp_0_1")
-            put("automatic_geometry", "ORB_RANSAC_MAP_OBSERVABLE_RESIDUAL; 4px threshold; unavailable uses identity; GT not used")
-            put("geometry_limitation", "Known unit camera scale; absolute rotation and translation are not observable separately from robot pose")
+            put("automatic_geometry", "ORB_RANSAC_MAP_RESIDUAL; 4px threshold; unavailable uses identity; heading source explicitly declared")
+            put("pose_evaluation_geometry", "AUTOMATIC_WITH_HEADING_USES_CORRECTED_CENTER_AND_AXIS; HEADING_IS_NOT_INDEPENDENT")
+            put("orientation_mode", config.orientationMode.name)
+            put("orientation_reference", when (config.orientationMode) {
+                OrientationMode.VISUAL -> "NO_EXTERNAL_HEADING"
+                OrientationMode.IDEAL_GROUND_TRUTH -> "SIMULATOR_GT_THETA_IDEAL_SENSOR_NOT_BLIND"
+                OrientationMode.INTEGRATED_ANGULAR_VELOCITY -> "SIMULATOR_EXACT_W_INTEGRATED_FROM_KNOWN_INITIAL_HEADING"
+            })
+            put("geometry_limitation", "Known unit camera scale; translation remains ambiguous; absolute heading uses only the declared orientation source")
         }.toString(2))
         val monitor = PerformanceMonitor()
         val evaluator = ImageQualityMetrics()
@@ -97,6 +106,8 @@ class DashboardSession(
         try {
             val dataset = if (config.videoSource() is VideoSource.Asset)
                 SimulatorDataset.load(appContext, config.scenario, config.variant) else null
+            val orientationIntegrator = if (dataset != null && config.orientationMode == OrientationMode.INTEGRATED_ANGULAR_VELOCITY)
+                AngularVelocityIntegrator(dataset.initialPose.theta) else null
             if (dataset != null && config.localizationEnabled) localizer = MapLocalizer.create(appContext, dataset)
             currentCoroutineContext().ensureActive()
             recorder.start()
@@ -124,11 +135,22 @@ class DashboardSession(
                             }
                             item
                         } else null
+                        val orientationTheta = when (config.orientationMode) {
+                            OrientationMode.VISUAL -> null
+                            OrientationMode.IDEAL_GROUND_TRUTH -> truth?.pose?.theta
+                            OrientationMode.INTEGRATED_ANGULAR_VELOCITY -> truth?.let {
+                                requireNotNull(orientationIntegrator).advance(it.frameId, it.timestampSeconds, it.angularSpeedRadiansPerSecond)
+                            }
+                        }
+                        val orientationErrorDegrees = if (orientationTheta != null && truth != null) {
+                            val delta = orientationTheta - truth.pose.theta
+                            kotlin.math.abs(kotlin.math.atan2(kotlin.math.sin(delta), kotlin.math.cos(delta))) * 180.0 / kotlin.math.PI
+                        } else null
                         val telemetry = truth?.let { MotionTelemetry(it.speedMetersPerSecond, it.angularSpeedRadiansPerSecond) }
                         if (dataset != null && live.settings.mode == SelectionMode.AUTOMATIC && localizer == null)
                             localizer = MapLocalizer.create(appContext, dataset)
                         val observed = if (live.settings.mode == SelectionMode.AUTOMATIC)
-                            localizer?.observeGeometry(input.pixels) else null
+                            localizer?.observeGeometry(input.pixels, orientationTheta) else null
                         val geometry = observed?.geometry ?: GeometryRequirement.NONE
                         pipeline.configure(live.settings.copy(automaticGeometry = geometry))
                         val automatic = live.settings.mode == SelectionMode.AUTOMATIC
@@ -160,10 +182,18 @@ class DashboardSession(
                                     GeometryEvaluator.evaluate(it, coefficients, input.pixels.cols(), input.pixels.rows())
                                 }
                                 val poseEvaluation = if (dataset != null && localizer != null && config.localizationEnabled) {
-                                    val matrix = if (processed.decision.transform == TransformType.AFFINE) activeAffine else homography
-                                    val estimate = requireNotNull(localizer).estimate(
-                                        processed.pixels, matrix, input.pixels.cols(), input.pixels.rows()
-                                    )
+                                    // With an external heading the corrected image axes are the intended
+                                    // camera axes. This makes heading evaluation dependent on that input.
+                                    val matrix = if (processed.decision.mode == SelectionMode.AUTOMATIC && orientationTheta != null)
+                                        buffers.identity
+                                    else if (processed.decision.transform == TransformType.AFFINE) activeAffine else homography
+                                    val estimator = requireNotNull(localizer)
+                                    // An identity warp preserves every pixel, so matching the output
+                                    // again cannot provide independent image evidence.
+                                    val estimate = if (processed.decision.mode == SelectionMode.AUTOMATIC &&
+                                        observed?.geometry == GeometryRequirement.NONE)
+                                        requireNotNull(estimator.lastObservationResult)
+                                    else estimator.estimate(processed.pixels, matrix, input.pixels.cols(), input.pixels.rows())
                                     PoseEvaluation.calculate(truth, estimate, dataset.metersPerPixel)
                                 } else null
                                 val referencePixels = if (config.compareLanczos &&
@@ -181,7 +211,15 @@ class DashboardSession(
                                             input.metadata, config.scenario, processed,
                                             referencePixels?.let { VideoFrame(it, input.metadata) }, poseEvaluation,
                                             groundTruthDistortion = truth?.distortionType,
-                                            geometryEvaluation = geometryEvaluation
+                                            geometryEvaluation = geometryEvaluation,
+                                            orientationMode = config.orientationMode.name,
+                                            orientationStatus = when {
+                                                config.orientationMode == OrientationMode.VISUAL -> "VISUAL"
+                                                orientationTheta != null -> "AVAILABLE"
+                                                else -> "UNAVAILABLE"
+                                            },
+                                            orientationReferenceRadians = orientationTheta,
+                                            orientationErrorDegrees = orientationErrorDegrees
                                         )
                                 }
                                 val evaluationMs = (System.nanoTime() - evaluationStarted) / 1_000_000.0

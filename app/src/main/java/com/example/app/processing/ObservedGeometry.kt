@@ -8,9 +8,9 @@ import kotlin.math.sin
 
 /**
  * Frame-to-map homography decomposed relative to an orthographic, unit-scale camera.
- * The image centre and its local orientation are preserved: absolute translation and
- * rotation of the camera cannot be distinguished from the same image distortions.
- * This is an experimental observable residual, not the simulator's inverse GT matrix.
+ * Image centre is preserved; an optional independent heading allows rotation correction.
+ * Without an independent heading, camera rotation cannot be distinguished from image
+ * rotation. Translation remains ambiguous. This is an experimental residual estimate.
  */
 data class ObservedGeometry(
     val geometry: GeometryRequirement,
@@ -20,7 +20,8 @@ data class ObservedGeometry(
 )
 
 object ObservedGeometryEstimator {
-    fun estimate(h: List<Double>, width: Int, height: Int): ObservedGeometry? {
+    fun estimate(h: List<Double>, width: Int, height: Int, referenceTheta: Double? = null): ObservedGeometry? {
+        if (referenceTheta != null && !referenceTheta.isFinite()) return null
         if (h.size != 9 || h.any { !it.isFinite() } || width < 2 || height < 2) return null
         val cx = (width - 1) / 2.0
         val cy = (height - 1) / 2.0
@@ -33,10 +34,10 @@ object ObservedGeometryEstimator {
         }
         val center = map(cx, cy) ?: return null
         val axis = map(cx + 1.0, cy) ?: return null
-        val theta = atan2(axis.second - center.second, axis.first - center.first)
+        val theta = referenceTheta ?: atan2(axis.second - center.second, axis.first - center.first)
         val c = cos(theta)
         val s = sin(theta)
-        // World to a canonical camera whose center and direction match the observation.
+        // Preserve the observed center; orientation may come from an explicit independent reference.
         val tx = cx - c * center.first - s * center.second
         val ty = cy + s * center.first - c * center.second
         val a = doubleArrayOf(c, s, tx, -s, c, ty, 0.0, 0.0, 1.0)

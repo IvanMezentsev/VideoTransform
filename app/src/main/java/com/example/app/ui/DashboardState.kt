@@ -6,6 +6,7 @@ import com.example.app.data.SimulatorVariant
 import com.example.app.evaluation.ExperimentRecord
 import com.example.app.model.ExperimentScenario
 import com.example.app.processing.SelectionSettings
+import com.example.app.processing.OrientationMode
 
 enum class SourceChoice { NETWORK, FILE }
 
@@ -21,6 +22,7 @@ data class DashboardConfig(
     val translationX: Float = 0f,
     val translationY: Float = 0f,
     val perspective: Float = 0.08f,
+    val orientationMode: OrientationMode = OrientationMode.VISUAL,
     val compareLanczos: Boolean = false,
     val localizationEnabled: Boolean = true
 ) {

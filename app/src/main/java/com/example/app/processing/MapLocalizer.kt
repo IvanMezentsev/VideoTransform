@@ -25,7 +25,8 @@ import kotlin.math.hypot
 
 /**
  * Experimental visual localization: ORB features matched against a local region of the known map.
- * No per-frame Ground Truth or simulated speed is passed into this class.
+ * An optional external heading may be supplied for geometric correction; its origin
+ * is declared by the session, including the explicit ideal Ground Truth mode.
  * The caller owns processed pixels and the source->processed matrix.
  */
 class MapLocalizer private constructor(
@@ -48,13 +49,16 @@ class MapLocalizer private constructor(
     private val keypoints = MatOfKeyPoint()
     private val emptyMask = Mat()
     private var lastObservedMapping: List<Double>? = null
+    var lastObservationResult: LocalizationResult? = null
+        private set
 
     /** Estimates only observable geometric residuals using frame-to-map matches. */
-    fun observeGeometry(frame: Mat): ObservedGeometry? {
+    fun observeGeometry(frame: Mat, referenceTheta: Double? = null): ObservedGeometry? {
+        lastObservationResult = null
         val identity = Mat.eye(2, 3, org.opencv.core.CvType.CV_64F)
         try {
-            estimate(frame, identity, frame.cols(), frame.rows())
-            return lastObservedMapping?.let { ObservedGeometryEstimator.estimate(it, frame.cols(), frame.rows()) }
+            lastObservationResult = estimate(frame, identity, frame.cols(), frame.rows())
+            return lastObservedMapping?.let { ObservedGeometryEstimator.estimate(it, frame.cols(), frame.rows(), referenceTheta) }
         } finally { identity.release() }
     }
 
