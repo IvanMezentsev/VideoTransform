@@ -1,10 +1,7 @@
 package com.example.app.ui
 
 import android.app.Application
-import android.content.Intent
-import android.net.Uri
-import android.provider.OpenableColumns
-import kotlinx.coroutines.Job
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.app.model.ExperimentScenario
@@ -27,7 +24,6 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     private val requested = MutableStateFlow(false)
     private val visible = MutableStateFlow(false)
     private var session: DashboardSession? = null
-    private var fileSelection: Job? = null
 
     init {
         viewModelScope.launch {
@@ -52,7 +48,9 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                     throw cancelled
                 } catch (error: Exception) {
                     requested.value = false
-                    mutableState.update { it.copy(requested = false, error = error.message ?: "Помилка обробки", status = "Експеримент зупинено") }
+                    Log.e("VideoTransform", "Experiment failed", error)
+                    val detail = error.message?.takeIf { it.isNotBlank() } ?: error.javaClass.simpleName
+                    mutableState.update { it.copy(requested = false, error = detail, status = "Експеримент зупинено") }
                 }
             }
         }
@@ -78,35 +76,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         configuration.value = config
     }
 
-    fun selectFile(uri: Uri) {
-        fileSelection?.cancel()
-        fileSelection = viewModelScope.launch {
-            try {
-                val name = withContext(Dispatchers.IO) {
-                    val resolver = getApplication<Application>().contentResolver
-                    try {
-                        resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    } catch (_: SecurityException) {
-                        // Some providers offer only a transient grant, usable for this session.
-                    }
-                    resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
-                        val column = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                        if (column >= 0 && cursor.moveToFirst()) cursor.getString(column) else null
-                    } ?: "Відеофайл"
-                }
-                configure(mutableState.value.config.copy(
-                    source = SourceChoice.FILE, fileUri = uri.toString(), fileName = name
-                ))
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Exception) {
-                mutableState.update { it.copy(error = "Не вдалося відкрити файл: ${error.message}") }
-            }
-        }
-    }
-
     fun selectScenario(scenario: ExperimentScenario) {
-        fileSelection?.cancel()
         configure(mutableState.value.config.selectDemo(scenario))
     }
 

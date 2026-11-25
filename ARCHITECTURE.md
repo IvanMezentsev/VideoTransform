@@ -37,8 +37,13 @@ EOF does not automatically loop or reconnect. Source errors allow another select
 callback errors propagate to the collector.
 
 All network IO, JPEG decoding, local extraction and callbacks run on Dispatchers.IO.
-No raw Mat queue is used: callbacks apply backpressure, and readers release frames in
-finally/use blocks. Cancelled network reads cancel the OkHttp Call and close its response.
+No native Mat queue is used; readers release frames in finally/use blocks. The MJPEG
+reader receives compressed JPEGs independently of processing. In all mode it buffers
+up to 16 MiB (64 KiB accounting units), plus the current frame; if full it applies
+backpressure and never intentionally discards frames. In realtime mode only the latest
+pending frame is retained; dropped server and client frames are counted in skipped_frames.
+The cumulative server yaw keeps orientation synchronized across skips. Cancelled network
+reads cancel the OkHttp Call and close its response.
 The 30-second read timeout detects a stalled server. A blocked native local extraction
 cannot be interrupted mid-call; cancellation is checked before delivering its result.
 
@@ -320,8 +325,8 @@ It also checks borrowed storage reuse, PTS ordering, background execution and re
 Bundled assets and server v8 datasets have scenario metadata, map and GT. Assets validate
 relative decoder PTS with a 5 ms tolerance. Network v8 validates server IDs, absolute
 simulation timestamps, ordered frames, map SHA-256, dataset ID and frame dimensions.
-All mode requires all frames; realtime records gaps and uses initial heading plus the
-server's cumulative yaw, not the latest w alone. GT is fetched before streaming to enable
+All mode requires all frames; realtime records server and client gaps and uses initial
+heading plus the server's cumulative yaw, not the latest w alone. GT is fetched before streaming to enable
 per-frame evaluation and the explicitly selected ideal-GT heading; it is never supplied
 as distortion information to the selector. Own documents and legacy MJPEG have no trusted
 GT. The current map estimator supports only full-frame unit-scale camera projection.

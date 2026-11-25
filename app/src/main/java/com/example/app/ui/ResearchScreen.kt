@@ -35,8 +35,7 @@ fun ResearchScreen(
     onScenario: (ExperimentScenario) -> Unit,
     onAlgorithms: (SelectionSettings) -> Unit,
     onRun: () -> Unit,
-    onSave: () -> Unit,
-    onPickFile: () -> Unit = {}
+    onSave: () -> Unit
 ) {
     Scaffold { insets ->
         LazyColumn(
@@ -72,7 +71,7 @@ fun ResearchScreen(
                     }
                     Row(Modifier.fillMaxWidth().padding(12.dp),
                         horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(state.config.scenario.name, style = MaterialTheme.typography.labelLarge)
+                        Text("${state.config.scenario.name} · ${state.config.variant.displayName()}", style = MaterialTheme.typography.labelLarge)
                         Text(state.frame?.let { "Кадр ${it.record.frameId} · ${it.count} оброблено" } ?: "Очікування кадрів")
                     }
                 }
@@ -101,9 +100,10 @@ fun ResearchScreen(
                 item { Text("CSV збережено:\n$path\nПоруч збережено опис протоколу.",
                     modifier = Modifier.widthIn(max = 960.dp).fillMaxWidth().testTag("SavedPath")) }
             }
-            item { Telemetry(state.frame, state.config.compareLanczos) }
+            item { Telemetry(state.frame) }
+            item { ImageQualityPanel(state, onConfig) }
             item { LocalizationPanel(state, onConfig) }
-            item { SourceControls(state.config, onConfig, onScenario, onPickFile) }
+            item { SourceControls(state.config, onConfig, onScenario) }
             item { OrientationControls(state.config, state.frame?.record, onConfig) }
             item { AlgorithmControls(state.controls, state.frame?.record?.selectionDecision, onAlgorithms) }
             item { GeometryControls(state.config, onConfig) }
@@ -122,10 +122,9 @@ private fun Panel(title: String, content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun Telemetry(frame: DashboardFrame?, comparison: Boolean) {
+private fun Telemetry(frame: DashboardFrame?) {
     val record = frame?.record
     val resources = record?.resources
-    val quality = record?.quality
     Panel("Телеметрія наживо") {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -139,18 +138,6 @@ private fun Telemetry(frame: DashboardFrame?, comparison: Boolean) {
                 style = MaterialTheme.typography.bodySmall)
             Text("Обробка після декодування: ${number(frame.callbackTimeMs)} ms · RAM оновлюється раз на секунду",
                 style = MaterialTheme.typography.bodySmall)
-        }
-        HorizontalDivider()
-        Text(if (comparison) "Порівняння: базовий Lanczos4 тієї самої геометрії; не незалежний Ground Truth."
-            else "Швидкий режим: порівняння вимкнено. Увімкніть «Порівнювати з Lanczos4» для метрик якості.",
-            style = MaterialTheme.typography.bodySmall)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Metric("MSE", number(quality?.mse, 4))
-            Metric("PSNR", "${number(quality?.psnr)} dB")
-            Metric("SSIM · global", number(quality?.ssim, 4))
-            Metric("AMBE", number(quality?.ambe, 4))
-            Metric("NCC", number(quality?.ncc, 4))
         }
         record?.geometryEvaluation?.let { geometry ->
             Text("Похибка корекції проти GT: ${number(geometry.rmsePx, 2)} px · точок: ${geometry.samples}",
@@ -169,11 +156,39 @@ private fun Telemetry(frame: DashboardFrame?, comparison: Boolean) {
 }
 
 @Composable
+private fun ImageQualityPanel(state: DashboardState, onConfig: (DashboardConfig) -> Unit) {
+    val config = state.config
+    Panel("Метрики якості зображення") {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Порівнювати з Lanczos4", modifier = Modifier.weight(1f))
+            Switch(checked = config.compareLanczos,
+                onCheckedChange = { onConfig(config.copy(compareLanczos = it)) },
+                modifier = Modifier.testTag("QualityComparisonSwitch"))
+        }
+        if (config.compareLanczos) {
+            Text("Порівняння з Lanczos4 для тієї самої геометрії; це не незалежний Ground Truth.",
+                style = MaterialTheme.typography.bodySmall)
+            val quality = state.frame?.record?.quality
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Metric("MSE", number(quality?.mse, 4))
+                Metric("PSNR", "${number(quality?.psnr)} dB")
+                Metric("SSIM · global", number(quality?.ssim, 4))
+                Metric("AMBE", number(quality?.ambe, 4))
+                Metric("NCC", number(quality?.ncc, 4))
+            }
+        } else {
+            Text("Розрахунок метрик якості вимкнено.", style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
 private fun LocalizationPanel(state: DashboardState, onConfig: (DashboardConfig) -> Unit) {
     val config = state.config
     val supported = config.source == SourceChoice.NETWORK || (config.source == SourceChoice.FILE && config.fileUri == null)
     val evaluation = state.frame?.record?.poseEvaluation
-    Panel("Локалізація робота · демосценарій") {
+    Panel("Локалізація робота") {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Оцінювати позицію за картою", modifier = Modifier.weight(1f))
             Switch(checked = config.localizationEnabled, enabled = supported,
@@ -224,15 +239,14 @@ private fun Metric(label: String, value: String) {
 private fun SourceControls(
     config: DashboardConfig,
     onConfig: (DashboardConfig) -> Unit,
-    onScenario: (ExperimentScenario) -> Unit,
-    onPickFile: () -> Unit
+    onScenario: (ExperimentScenario) -> Unit
 ) {
     Panel("Джерело та сценарій") {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SourceChoice.entries.forEach { source ->
                 FilterChip(selected = config.source == source,
                     onClick = { onConfig(config.copy(source = source)) },
-                    label = { Text(if (source == SourceChoice.NETWORK) "Мережа" else "Файл") },
+                    label = { Text(if (source == SourceChoice.NETWORK) "Мережа" else "Вбудовані відео") },
                     modifier = Modifier.testTag("Source.${source.name}"))
             }
         }
@@ -245,14 +259,9 @@ private fun SourceControls(
         Text("Варіант сценарію", style = MaterialTheme.typography.titleSmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SimulatorVariant.entries.forEach { variant ->
-                FilterChip(selected = (config.source == SourceChoice.NETWORK || config.fileUri == null) && config.variant == variant,
+                FilterChip(selected = config.variant == variant,
                     onClick = { onConfig(config.copy(variant = variant, fileUri = null, fileName = null)) },
-                    label = { Text(when (variant) {
-                        SimulatorVariant.BASELINE -> "Без спотворення"
-                        SimulatorVariant.AFFINE -> "Афінне"
-                        SimulatorVariant.PERSPECTIVE -> "Проєктивне"
-                        SimulatorVariant.DYNAMIC -> "Змінне"
-                    }) }, modifier = Modifier.testTag("Variant.${variant.name}"))
+                    label = { Text(variant.displayName()) }, modifier = Modifier.testTag("Variant.${variant.name}"))
             }
         }
         if (config.source == SourceChoice.NETWORK) {
@@ -267,16 +276,7 @@ private fun SourceControls(
             Text("Реальний час може пропускати кадри; кут береться з накопиченої телеметрії.",
                 style = MaterialTheme.typography.bodySmall)
         } else {
-            OutlinedButton(onClick = onPickFile, modifier = Modifier.testTag("PickVideoFile")) {
-                Text("Вибрати файл")
-            }
-            Text(
-                if (config.fileUri == null) "Демо: ${config.demoAsset}"
-                else "Власний файл: ${config.fileName ?: "Відеофайл"}",
-                style = MaterialTheme.typography.bodySmall
-            )
-            Text("S1–S6 обирають деморолик. Або виберіть власне відео з телефону та натисніть «Запустити».",
-                style = MaterialTheme.typography.bodySmall)
+            Text("Вбудоване відео: ${config.demoAsset}", style = MaterialTheme.typography.bodySmall)
         }
         Text("Зміна джерела або сценарію відкриває новий експеримент.",
             style = MaterialTheme.typography.bodySmall)
@@ -290,7 +290,7 @@ private fun OrientationControls(
     onConfig: (DashboardConfig) -> Unit
 ) {
     val supported = config.source == SourceChoice.NETWORK || (config.source == SourceChoice.FILE && config.fileUri == null)
-    Panel("Орієнтація робота · демосценарій") {
+    Panel("Орієнтація робота") {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OrientationMode.entries.forEach { mode ->
                 FilterChip(selected = config.orientationMode == mode,
@@ -422,11 +422,6 @@ private fun GeometryControls(config: DashboardConfig, onConfig: (DashboardConfig
         Text("Проєктивний коефіцієнт: ${number(perspective.toDouble(), 2)}")
         Slider(value = perspective, onValueChange = { perspective = it }, valueRange = 0f..0.3f,
             onValueChangeFinished = { onConfig(config.copy(perspective = perspective)) })
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Порівнювати з Lanczos4", modifier = Modifier.weight(1f))
-            Switch(checked = config.compareLanczos,
-                onCheckedChange = { onConfig(config.copy(compareLanczos = it)) })
-        }
         Text("Афінне: обертання і масштабування навколо центру, потім зміщення. Проєктивне використовує лише свій коефіцієнт. Розмір кадру зберігається; краї можуть обрізатися. Зміна геометрії починає новий експеримент.",
             style = MaterialTheme.typography.bodySmall)
     }
@@ -437,6 +432,13 @@ internal fun number(value: Double?, digits: Int = 2): String = when {
     value == Double.POSITIVE_INFINITY -> "∞"
     value == Double.NEGATIVE_INFINITY -> "−∞"
     else -> String.format(Locale.US, "%.${digits}f", value)
+}
+
+private fun SimulatorVariant.displayName() = when (this) {
+    SimulatorVariant.BASELINE -> "Без спотворення"
+    SimulatorVariant.AFFINE -> "Афінне"
+    SimulatorVariant.PERSPECTIVE -> "Проєктивне"
+    SimulatorVariant.DYNAMIC -> "Змінне"
 }
 
 private fun TransformType.displayName() = if (this == TransformType.AFFINE) "Афінне" else "Проєктивне"

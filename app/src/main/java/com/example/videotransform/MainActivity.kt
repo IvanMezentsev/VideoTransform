@@ -3,8 +3,6 @@ package com.example.videotransform
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.ViewModelProvider
@@ -22,9 +20,6 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val state by dashboard.state.collectAsStateWithLifecycle()
-            val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-                if (uri != null) dashboard.selectFile(uri)
-            }
             VideoTransformTheme {
                 ResearchScreen(
                     state = state,
@@ -32,8 +27,7 @@ class MainActivity : ComponentActivity() {
                     onScenario = dashboard::selectScenario,
                     onAlgorithms = dashboard::algorithms,
                     onRun = dashboard::toggleRunning,
-                    onSave = dashboard::saveLog,
-                    onPickFile = { filePicker.launch(arrayOf("video/*")) }
+                    onSave = dashboard::saveLog
                 )
             }
         }

@@ -27,7 +27,8 @@ sealed interface VideoSource {
 /**
  * Callback receives a borrowed BGR Mat, valid only until callback returns.
  * Readers close each frame even on cancellation. Clone pixels if retaining them.
- * Callback is sequential and runs on IO; it provides backpressure without queued native Mats.
+ * Callback is sequential and runs on IO. Network reception may queue bounded JPEG bytes;
+ * decoded native Mats are never queued.
  */
 interface FrameSource {
     suspend fun read(source: VideoSource, onFrame: suspend (VideoFrame) -> Unit)

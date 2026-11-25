@@ -28,21 +28,19 @@ class DashboardUiTest {
             activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
         var state by mutableStateOf(DashboardState())
-        var pickerRequests = 0
         compose.setContent {
             VideoTransformTheme {
                 ResearchScreen(state,
                     onConfig = { state = state.copy(config = it) },
                     onScenario = { state = state.copy(config = state.config.copy(scenario = it)) },
                     onAlgorithms = { state = state.copy(controls = state.controls.copy(settings = it)) },
-                    onRun = {}, onSave = {}, onPickFile = { pickerRequests++ })
+                    onRun = {}, onSave = {})
             }
         }
         compose.onNodeWithTag("Dashboard").performScrollToNode(hasTestTag("Source.FILE"))
         compose.onNodeWithTag("Source.FILE").performClick()
-        compose.onNodeWithText("Файл").assertIsDisplayed()
-        compose.onNodeWithTag("PickVideoFile").performClick()
-        compose.runOnIdle { assertEquals(1, pickerRequests) }
+        compose.onNodeWithText("Вбудовані відео").assertIsDisplayed()
+        compose.onNodeWithTag("PickVideoFile").assertDoesNotExist()
         compose.onNodeWithText("Застосувати ім’я").assertDoesNotExist()
         compose.onNodeWithText("s1_video.mp4").assertDoesNotExist()
         compose.onNodeWithText("S3").performClick()
@@ -53,6 +51,14 @@ class DashboardUiTest {
         compose.onNodeWithTag("Dashboard").performScrollToNode(hasTestTag("Variant.PERSPECTIVE"))
         compose.onNodeWithTag("Variant.PERSPECTIVE").performClick()
         compose.runOnIdle { assertEquals(com.example.app.data.SimulatorVariant.PERSPECTIVE, state.config.variant) }
+        compose.onNodeWithTag("Dashboard").performScrollToNode(hasText("S3 · Проєктивне"))
+        compose.onNodeWithText("S3 · Проєктивне").assertIsDisplayed()
+        compose.onNodeWithTag("Dashboard").performScrollToNode(hasTestTag("QualityComparisonSwitch"))
+        compose.onNodeWithTag("QualityComparisonSwitch").performClick()
+        compose.runOnIdle { assertTrue(state.config.compareLanczos) }
+        compose.onNodeWithText("MSE").assertIsDisplayed()
+        compose.onNodeWithTag("QualityComparisonSwitch").performClick()
+        compose.onNodeWithText("MSE").assertDoesNotExist()
         compose.onNodeWithText("Швидкість робота · заданий параметр", substring = true).assertDoesNotExist()
         compose.onNodeWithTag("Dashboard").performScrollToNode(hasText("Ручний"))
         compose.onNodeWithText("Ручний").performClick()
