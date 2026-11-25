@@ -7,11 +7,14 @@ import java.util.concurrent.TimeUnit
 
 sealed interface VideoSource {
     data class HttpMjpeg(
-        val url: String = "http://192.168.0.104:5050/video_feed/S2"
+        val url: String = "http://127.0.0.1:5050/video_feed/S2"
     ) : VideoSource {
         companion object {
             fun forScenario(scenario: ExperimentScenario) =
-                HttpMjpeg("http://192.168.0.104:5050/video_feed/${scenario.name}")
+                HttpMjpeg("http://127.0.0.1:5050/video_feed/${scenario.name}")
+
+            fun forScenario(scenario: ExperimentScenario, variant: SimulatorVariant, realtime: Boolean) =
+                HttpMjpeg("http://127.0.0.1:5050/api/scenarios/${scenario.name}/${variant.assetName}/video_feed?mode=${if (realtime) "realtime" else "all"}")
         }
     }
     data class Asset(val path: String, val realtime: Boolean = true) : VideoSource

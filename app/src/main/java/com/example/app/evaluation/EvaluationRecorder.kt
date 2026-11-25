@@ -64,7 +64,7 @@ class EvaluationRecorder(
             metadata.timestampUs, metadata.frameId, scenario,
             processed.decision.transform, processed.decision.interpolation,
             processed.processingTimeMs, quality, resources, reference?.metadata?.frameId, poseEvaluation, processed.decision, groundTruthDistortion, geometryEvaluation,
-            orientationMode, orientationStatus, orientationReferenceRadians, orientationErrorDegrees
+            orientationMode, orientationStatus, orientationReferenceRadians, orientationErrorDegrees, metadata.network
         ).also { logger.append(it) }
     }
 }

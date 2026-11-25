@@ -38,21 +38,36 @@ class NetworkFrameSource(
                         val body = response.body ?: throw IOException("Empty response body")
                         val parser = MjpegParser(body.source(), MjpegParser.boundary(response.header("Content-Type")))
                         val originNs = SystemClock.elapsedRealtimeNanos()
+                        val datasetId = response.header("X-Dataset-Id")
+                        if (source.url.contains("/api/scenarios/") && datasetId == null)
+                            throw IOException("Server does not provide v8 stream metadata")
+                        val protocol = if (datasetId != null) NetworkFrameProtocol(
+                            datasetId,
+                            response.header("X-Stream-Id") ?: throw IOException("Missing stream ID"),
+                            response.header("X-Stream-Mode") ?: throw IOException("Missing stream mode"),
+                            response.header("X-Frame-Count")?.toIntOrNull() ?: throw IOException("Missing frame count")
+                        ) else null
                         var frameId = 0L
                         while (true) {
                             currentCoroutineContext().ensureActive()
-                            val bytes = parser.nextJpeg() ?: break
-                            val timestampUs = (SystemClock.elapsedRealtimeNanos() - originNs) / 1000
+                            val part = parser.nextPart() ?: break
+                            if (protocol != null && part.headers["content-length"] == null)
+                                throw IOException("Missing Content-Length in v8 stream")
+                            val bytes = part.jpeg
+                            val metadata = protocol?.decode(part.headers) ?: FrameMetadata(
+                                frameId++, (SystemClock.elapsedRealtimeNanos() - originNs) / 1000
+                            )
                             encoded.create(1, bytes.size, CvType.CV_8UC1)
                             encoded.put(0, 0, bytes)
                             // Java imdecode returns an owned Mat; release after the borrowed callback.
                             val pixels = Imgcodecs.imdecode(encoded, Imgcodecs.IMREAD_COLOR)
-                            VideoFrame(pixels, FrameMetadata(frameId++, timestampUs)).use { frame ->
+                            VideoFrame(pixels, metadata).use { frame ->
                                 if (pixels.empty()) throw IOException("JPEG decoding failed")
                                 currentCoroutineContext().ensureActive()
                                 onFrame(frame)
                             }
                         }
+                        protocol?.verifyComplete()
                     }
                 } finally {
                     encoded.release()

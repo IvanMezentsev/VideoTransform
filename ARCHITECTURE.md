@@ -13,7 +13,7 @@ Research packages in com.example.app are logical boundaries within :app.
 ## Data reception
 
 Create one VideoSourceRepository(applicationContext) and collect from a lifecycle-owned
-coroutine. The default network source is http://192.168.0.104:5050/video_feed/S2.
+coroutine. The default network source is http://127.0.0.1:5050/video_feed/S2.
 
 ```kotlin
 val repository = VideoSourceRepository(applicationContext)
@@ -46,8 +46,10 @@ MJPEG parsing uses the boundary advertised in Content-Type, image/jpeg part head
 optional Content-Length, and a bounded delimiter scanner for Python streams without
 lengths. Frames are limited to 16 MiB, lines to 8 KiB and headers to 16 KiB.
 Malformed/truncated parts are reported rather than silently discarded.
-Network timestamps are monotonic arrival times relative to opening the stream,
-not server capture timestamps. IDs restart at zero for each source session.
+Server v8 multipart parts retain server frame ID and simulator timestamp, stream ID,
+dataset ID, v/w, cumulative yaw and skipped-frame count. IDs must increase, timestamps
+must increase, all mode must be complete, and realtime may skip frames. Legacy MJPEG
+without server headers still uses monotonic arrival timestamps and local frame IDs.
 
 Put MP4s in app/src/main/assets/s1_video.mp4, etc., or supply app-readable absolute
 paths. Six scenario demo videos are bundled in assets. Assets are copied cancellably to a unique cache
@@ -100,8 +102,8 @@ clamp(abs(w)/(0.8 rad/s), 0, 1). These fixed dataset-wide references are initial
 experiment parameters; clipping and thresholds require calibration and are not physical
 sensor limits. Motion = max(available normalized v, normalized w, frame-change metric);
 pressure = max(process load, motion). Unknown telemetry is null, never fabricated
-as measured zero. Own video and MJPEG use frame change and load until synchronized
-telemetry is explicitly supplied. Per-frame GT theta is used only when the explicitly
+as measured zero. Own video and legacy MJPEG use frame change and load until synchronized
+telemetry is explicitly supplied. Server v8 provides v/w in every part. Per-frame GT theta is used only when the explicitly
 labelled ideal-heading mode is selected; GT x/y are never selector inputs.
 
 Interpolation: pressure >= 0.90 Nearest, >= 0.70 Bilinear, >= 0.40 Bicubic, else
@@ -240,7 +242,9 @@ on their longest side, without changing full-resolution processing or metrics.
 Published bitmaps are immutable by convention and left to GC when no longer rendered;
 unpublished bitmaps are recycled. Native frame Mats are never passed into Compose.
 
-Network uses the selected scenario URL on 192.168.0.104:5050.
+Network uses the selected scenario URL on 127.0.0.1:5050. When the server runs on the
+computer, connect the Android device and run `adb reverse tcp:5050 tcp:5050` on that
+computer; 127.0.0.1 otherwise refers to the device itself.
 The dashboard source choices are Мережа and Файл. File selection opens the Android
 OpenDocument picker filtered to video/*. The returned content URI is passed directly
 to MediaExtractor.setDataSource(context, uri, null) on Dispatchers.IO; no real
@@ -251,7 +255,9 @@ The initial source is Файл with bundled demo S2 baseline (assets/s2_baseline
 In file mode S1–S6 select the scenario; baseline, affine, perspective and dynamic select
 the corresponding video and synchronized JSON from dataset_metadata.json. Choosing a
 scenario or variant clears a custom URI. The selected variant is recorded in protocol.json.
-In network mode S1–S6 select the server URL; variants apply only to bundled assets.
+In network mode S1–S6 and the variant select the server v8 endpoint. Users can choose
+all (ordered complete playback) or realtime (server may skip frames). Per-frame logs
+include dataset_id, stream_id, mode, skipped_frames and cumulative_yaw_rad.
 The new dataset has 180 frames per video. Existing 300-frame results are not directly
 comparable. The automatic geometric estimator uses the bundled map, initial pose and the selected
 orientation source; ideal-heading mode explicitly consumes per-frame GT theta. It never
@@ -311,11 +317,14 @@ MediaCodec vs retriever decoding times without asserting unstable timing thresho
 It also checks borrowed storage reuse, PTS ordering, background execution and restart.
 ## Experimental simulator pose localization
 
-For bundled scenario assets only, SimulatorDataset validates scenario metadata, dimensions,
-ordered frame IDs, numeric values, frame count and timestamps (frame zero is one simulation
-step after t=0). Decoder PTS are compared as relative offsets with a 5 ms tolerance; frame IDs
-remain the join key. A wrong count, dimensions, or PTS is an error. Custom documents and
-MJPEG have no trusted simulator frame ID or associated dataset; no truth is guessed.
+Bundled assets and server v8 datasets have scenario metadata, map and GT. Assets validate
+relative decoder PTS with a 5 ms tolerance. Network v8 validates server IDs, absolute
+simulation timestamps, ordered frames, map SHA-256, dataset ID and frame dimensions.
+All mode requires all frames; realtime records gaps and uses initial heading plus the
+server's cumulative yaw, not the latest w alone. GT is fetched before streaming to enable
+per-frame evaluation and the explicitly selected ideal-GT heading; it is never supplied
+as distortion information to the selector. Own documents and legacy MJPEG have no trusted
+GT. The current map estimator supports only full-frame unit-scale camera projection.
 
 MapLocalizer computes ORB descriptors for a 1400x1400 region of the known world map,
 initialized from the documented known initial pose and recentered as estimates move. It matches processed-frame

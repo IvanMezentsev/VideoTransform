@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import com.example.app.data.ReceptionStatus
 import com.example.app.data.SimulatorDataset
+import com.example.app.data.NetworkDatasetClient
 import com.example.app.data.VideoSource
 import com.example.app.data.VideoSourceRepository
 import com.example.app.evaluation.EvaluationRecorder
@@ -70,7 +71,9 @@ class DashboardSession(
         protocolFile.writeText(JSONObject().apply {
             put("source", config.videoSource().toString())
             put("scenario", config.scenario.name)
-            put("simulator_variant", if (config.videoSource() is VideoSource.Asset) config.variant.assetName else JSONObject.NULL)
+            put("simulator_variant", if (config.videoSource() is VideoSource.Asset || config.videoSource() is VideoSource.HttpMjpeg) config.variant.assetName else JSONObject.NULL)
+            put("network_stream_mode", if (config.videoSource() is VideoSource.HttpMjpeg) if (config.networkRealtime) "realtime" else "all" else JSONObject.NULL)
+            put("network_ground_truth_policy", "GT downloaded before streaming for per-frame evaluation and explicit ideal-heading mode; never used for automatic distortion selection")
             put("rotation_degrees", config.rotationDegrees)
             put("affine_scale", config.scale)
             put("affine_translation_x_fraction", config.translationX)
@@ -81,8 +84,8 @@ class DashboardSession(
             put("quality", "8-bit grayscale; global SSIM; centered NCC")
             put("resource_sample_period_ms", 1000)
             put("automatic_target_frame_ms", 1000.0 / 30)
-            put("localization", if (config.localizationEnabled && config.videoSource() is VideoSource.Asset) "ORB_RANSAC_LOCAL_MAP_KNOWN_INITIAL_POSE_HEADING_SOURCE_DECLARED_SEPARATELY" else "UNAVAILABLE")
-            put("motion_telemetry", if (config.videoSource() is VideoSource.Asset) "SYNCHRONIZED_SIMULATOR_V_W" else "UNAVAILABLE")
+            put("localization", if (config.localizationEnabled && (config.videoSource() is VideoSource.Asset || config.videoSource() is VideoSource.HttpMjpeg)) "ORB_RANSAC_LOCAL_MAP_KNOWN_INITIAL_POSE_HEADING_SOURCE_DECLARED_SEPARATELY" else "UNAVAILABLE")
+            put("motion_telemetry", if (config.videoSource() is VideoSource.Asset || config.videoSource() is VideoSource.HttpMjpeg) "SYNCHRONIZED_SIMULATOR_V_W" else "UNAVAILABLE")
             put("motion_normalization", "abs(v)/1.0_m_s; abs(w)/0.8_rad_s; clamp_0_1")
             put("automatic_geometry", "ORB_RANSAC_MAP_RESIDUAL; 4px threshold; unavailable uses identity; heading source explicitly declared")
             put("pose_evaluation_geometry", "AUTOMATIC_WITH_HEADING_USES_CORRECTED_CENTER_AND_AXIS; HEADING_IS_NOT_INDEPENDENT")
@@ -104,8 +107,11 @@ class DashboardSession(
         var cpuLoad = 0.0
         var localizer: MapLocalizer? = null
         try {
-            val dataset = if (config.videoSource() is VideoSource.Asset)
-                SimulatorDataset.load(appContext, config.scenario, config.variant) else null
+            val dataset = when (val source = config.videoSource()) {
+                is VideoSource.Asset -> SimulatorDataset.load(appContext, config.scenario, config.variant)
+                is VideoSource.HttpMjpeg -> NetworkDatasetClient().load(source, config.scenario, config.variant)
+                else -> null
+            }
             val orientationIntegrator = if (dataset != null && config.orientationMode == OrientationMode.INTEGRATED_ANGULAR_VELOCITY)
                 AngularVelocityIntegrator(dataset.initialPose.theta) else null
             if (dataset != null && config.localizationEnabled) localizer = MapLocalizer.create(appContext, dataset)
@@ -127,18 +133,30 @@ class DashboardSession(
                             val item = requireNotNull(dataset.truthFor(input.metadata.frameId)) {
                                 "Ground Truth missing for frame ${input.metadata.frameId}"
                             }
-                            if (firstPresentationUs == null) firstPresentationUs = input.metadata.timestampUs
-                            val videoElapsed = (input.metadata.timestampUs - firstPresentationUs!!) / 1_000_000.0
-                            val truthElapsed = item.timestampSeconds - requireNotNull(dataset.truthFor(0)).timestampSeconds
-                            require(kotlin.math.abs(videoElapsed - truthElapsed) <= 0.005) {
-                                "Video timestamps do not match the scenario Ground Truth"
+                            val net = input.metadata.network
+                            if (dataset.datasetId != null) {
+                                requireNotNull(net) { "Server did not provide synchronized frame metadata" }
+                                require(net.datasetId == dataset.datasetId) { "Dataset changed during connection" }
+                                require(net.streamMode == if (config.networkRealtime) "realtime" else "all") { "Stream mode mismatch" }
+                                require(kotlin.math.abs(input.metadata.timestampUs / 1_000_000.0 - item.timestampSeconds) <= 0.000002) {
+                                    "Server timestamp does not match Ground Truth"
+                                }
+                            } else {
+                                if (firstPresentationUs == null) firstPresentationUs = input.metadata.timestampUs
+                                val videoElapsed = (input.metadata.timestampUs - firstPresentationUs!!) / 1_000_000.0
+                                val truthElapsed = item.timestampSeconds - requireNotNull(dataset.truthFor(0)).timestampSeconds
+                                require(kotlin.math.abs(videoElapsed - truthElapsed) <= 0.005) {
+                                    "Video timestamps do not match the scenario Ground Truth"
+                                }
                             }
                             item
                         } else null
                         val orientationTheta = when (config.orientationMode) {
                             OrientationMode.VISUAL -> null
                             OrientationMode.IDEAL_GROUND_TRUTH -> truth?.pose?.theta
-                            OrientationMode.INTEGRATED_ANGULAR_VELOCITY -> truth?.let {
+                            OrientationMode.INTEGRATED_ANGULAR_VELOCITY -> input.metadata.network?.let {
+                                requireNotNull(dataset).initialPose.theta + it.cumulativeYawRadians
+                            } ?: truth?.let {
                                 requireNotNull(orientationIntegrator).advance(it.frameId, it.timestampSeconds, it.angularSpeedRadiansPerSecond)
                             }
                         }
@@ -146,7 +164,8 @@ class DashboardSession(
                             val delta = orientationTheta - truth.pose.theta
                             kotlin.math.abs(kotlin.math.atan2(kotlin.math.sin(delta), kotlin.math.cos(delta))) * 180.0 / kotlin.math.PI
                         } else null
-                        val telemetry = truth?.let { MotionTelemetry(it.speedMetersPerSecond, it.angularSpeedRadiansPerSecond) }
+                        val telemetry = input.metadata.network?.let { MotionTelemetry(it.linearSpeed, it.angularSpeed) }
+                            ?: truth?.let { MotionTelemetry(it.speedMetersPerSecond, it.angularSpeedRadiansPerSecond) }
                         if (dataset != null && live.settings.mode == SelectionMode.AUTOMATIC && localizer == null)
                             localizer = MapLocalizer.create(appContext, dataset)
                         val observed = if (live.settings.mode == SelectionMode.AUTOMATIC)
@@ -247,7 +266,7 @@ class DashboardSession(
                 try {
                     val status = terminal.await()
                     if (status is ReceptionStatus.Failed) throw status.cause
-                    if (dataset != null && count != dataset.frameCount.toLong())
+                    if (dataset != null && !(config.source == SourceChoice.NETWORK && config.networkRealtime) && count != dataset.frameCount.toLong())
                         throw IOException("Кількість кадрів відео не відповідає Ground Truth")
                 } finally {
                     receiver.cancelAndJoin()

@@ -6,7 +6,19 @@ import org.opencv.core.Mat
 data class FrameMetadata(
     val frameId: Long,
     val timestampUs: Long,
-    val groundTruth: GroundTruth? = null
+    val groundTruth: GroundTruth? = null,
+    /** Server-issued metadata; null for assets and legacy MJPEG streams. */
+    val network: NetworkFrameMetadata? = null
+)
+
+data class NetworkFrameMetadata(
+    val datasetId: String,
+    val streamId: String,
+    val linearSpeed: Double,
+    val angularSpeed: Double,
+    val cumulativeYawRadians: Double,
+    val skippedFrames: Long,
+    val streamMode: String
 )
 
 /** Row-major 3x3 homography mapping source pixels to reference pixels. */

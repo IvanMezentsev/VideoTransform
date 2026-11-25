@@ -49,7 +49,7 @@ class DashboardConfigTest {
     @Test fun scenarioSelectsCorrectNetworkUrl() {
         ExperimentScenario.entries.forEach { scenario ->
             val config = DashboardConfig(source = SourceChoice.NETWORK).selectDemo(scenario)
-            assertEquals("http://192.168.0.104:5050/video_feed/${scenario.name}",
+            assertEquals("http://127.0.0.1:5050/api/scenarios/${scenario.name}/baseline/video_feed?mode=all",
                 (config.videoSource() as VideoSource.HttpMjpeg).url)
         }
     }

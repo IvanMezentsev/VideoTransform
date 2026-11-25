@@ -171,7 +171,7 @@ private fun Telemetry(frame: DashboardFrame?, comparison: Boolean) {
 @Composable
 private fun LocalizationPanel(state: DashboardState, onConfig: (DashboardConfig) -> Unit) {
     val config = state.config
-    val supported = config.source == SourceChoice.FILE && config.fileUri == null
+    val supported = config.source == SourceChoice.NETWORK || (config.source == SourceChoice.FILE && config.fileUri == null)
     val evaluation = state.frame?.record?.poseEvaluation
     Panel("Локалізація робота · демосценарій") {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -180,7 +180,7 @@ private fun LocalizationPanel(state: DashboardState, onConfig: (DashboardConfig)
                 onCheckedChange = { onConfig(config.copy(localizationEnabled = it)) })
         }
         if (!supported) {
-            Text("Для власного файлу та мережі карта й Ground Truth не підключені; автоматичне визначення геометрії недоступне.",
+            Text("Для власного файлу карта й Ground Truth не підключені; автоматичне визначення геометрії недоступне.",
                 style = MaterialTheme.typography.bodySmall)
         } else if (!config.localizationEnabled) {
             Text("Локалізацію вимкнено.", style = MaterialTheme.typography.bodySmall)
@@ -242,23 +242,31 @@ private fun SourceControls(
                     onClick = { onScenario(scenario) }, label = { Text(scenario.name) })
             }
         }
+        Text("Варіант сценарію", style = MaterialTheme.typography.titleSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SimulatorVariant.entries.forEach { variant ->
+                FilterChip(selected = (config.source == SourceChoice.NETWORK || config.fileUri == null) && config.variant == variant,
+                    onClick = { onConfig(config.copy(variant = variant, fileUri = null, fileName = null)) },
+                    label = { Text(when (variant) {
+                        SimulatorVariant.BASELINE -> "Без спотворення"
+                        SimulatorVariant.AFFINE -> "Афінне"
+                        SimulatorVariant.PERSPECTIVE -> "Проєктивне"
+                        SimulatorVariant.DYNAMIC -> "Змінне"
+                    }) }, modifier = Modifier.testTag("Variant.${variant.name}"))
+            }
+        }
         if (config.source == SourceChoice.NETWORK) {
-            Text(com.example.app.data.VideoSource.HttpMjpeg.forScenario(config.scenario).url,
+            Text((config.videoSource() as com.example.app.data.VideoSource.HttpMjpeg).url,
+                style = MaterialTheme.typography.bodySmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected = !config.networkRealtime, onClick = { onConfig(config.copy(networkRealtime = false)) },
+                    label = { Text("Усі кадри") })
+                FilterChip(selected = config.networkRealtime, onClick = { onConfig(config.copy(networkRealtime = true)) },
+                    label = { Text("Реальний час") })
+            }
+            Text("Реальний час може пропускати кадри; кут береться з накопиченої телеметрії.",
                 style = MaterialTheme.typography.bodySmall)
         } else {
-            Text("Варіант демосценарію", style = MaterialTheme.typography.titleSmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SimulatorVariant.entries.forEach { variant ->
-                    FilterChip(selected = config.fileUri == null && config.variant == variant,
-                        onClick = { onConfig(config.copy(variant = variant, fileUri = null, fileName = null)) },
-                        label = { Text(when (variant) {
-                            SimulatorVariant.BASELINE -> "Без спотворення"
-                            SimulatorVariant.AFFINE -> "Афінне"
-                            SimulatorVariant.PERSPECTIVE -> "Проєктивне"
-                            SimulatorVariant.DYNAMIC -> "Змінне"
-                        }) }, modifier = Modifier.testTag("Variant.${variant.name}"))
-                }
-            }
             OutlinedButton(onClick = onPickFile, modifier = Modifier.testTag("PickVideoFile")) {
                 Text("Вибрати файл")
             }
@@ -281,7 +289,7 @@ private fun OrientationControls(
     record: com.example.app.evaluation.ExperimentRecord?,
     onConfig: (DashboardConfig) -> Unit
 ) {
-    val supported = config.source == SourceChoice.FILE && config.fileUri == null
+    val supported = config.source == SourceChoice.NETWORK || (config.source == SourceChoice.FILE && config.fileUri == null)
     Panel("Орієнтація робота · демосценарій") {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OrientationMode.entries.forEach { mode ->
@@ -298,7 +306,7 @@ private fun OrientationControls(
         }
         Text(if (supported)
             "Корекція орієнтації діє в адаптивному режимі. Ідеальна θ використовує Ground Truth як датчик; інтегрування — точну w симулятора та відому початкову орієнтацію. Зміна режиму починає новий експеримент."
-        else "Для мережі й власного файлу синхронізована телеметрія недоступна.",
+        else "Для власного файлу синхронізована телеметрія недоступна.",
             style = MaterialTheme.typography.bodySmall)
         if (record?.orientationReferenceRadians != null) {
             Text("Орієнтація: ${number(record.orientationReferenceRadians * 180.0 / kotlin.math.PI, 2)}° · похибка відносно GT: ${number(record.orientationErrorDegrees, 3)}°",

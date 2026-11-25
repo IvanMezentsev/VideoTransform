@@ -22,7 +22,11 @@ internal class MjpegParser(
         require(maxFrameBytes > 0)
     }
 
-    fun nextJpeg(): ByteArray? {
+    data class Part(val jpeg: ByteArray, val headers: Map<String, String>)
+
+    fun nextJpeg(): ByteArray? = nextPart()?.jpeg
+
+    fun nextPart(): Part? {
         if (finished) return null
         if (!started) {
             var found = false
@@ -83,7 +87,7 @@ internal class MjpegParser(
             bytes[bytes.lastIndex - 1] != 0xff.toByte() || bytes.last() != 0xd9.toByte()) {
             throw IOException("Invalid JPEG markers")
         }
-        return bytes
+        return Part(bytes, headers.toMap())
     }
 
     private fun line(): String = source.readUtf8LineStrict(8192)

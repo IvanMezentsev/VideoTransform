@@ -172,9 +172,11 @@ class MapLocalizer private constructor(
 
     companion object {
         fun create(context: Context, dataset: SimulatorDataset): MapLocalizer {
-            val bitmap = context.assets.open(dataset.mapAsset).use {
-                BitmapFactory.decodeStream(it) ?: error("Cannot decode world map")
-            }
+            val bitmap = dataset.mapBytes?.let { bytes ->
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            } ?: if (dataset.mapBytes != null) error("Cannot decode network map") else
+                context.assets.open(dataset.mapAsset).use { BitmapFactory.decodeStream(it) }
+                    ?: error("Cannot decode world map")
             val rgba = Mat()
             val gray = Mat()
             try {

@@ -14,6 +14,7 @@ data class DashboardConfig(
     val source: SourceChoice = SourceChoice.FILE,
     val scenario: ExperimentScenario = ExperimentScenario.S2,
     val variant: SimulatorVariant = SimulatorVariant.BASELINE,
+    val networkRealtime: Boolean = false,
     val fileUri: String? = null,
     val fileName: String? = null,
     val rotationDegrees: Float = 5f,
@@ -32,7 +33,7 @@ data class DashboardConfig(
         copy(scenario = scenario, fileUri = null, fileName = null)
 
     fun videoSource(): VideoSource = when (source) {
-        SourceChoice.NETWORK -> VideoSource.HttpMjpeg.forScenario(scenario)
+        SourceChoice.NETWORK -> VideoSource.HttpMjpeg.forScenario(scenario, variant, networkRealtime)
         SourceChoice.FILE -> fileUri?.let { VideoSource.Document(it) } ?: VideoSource.Asset(demoAsset)
     }
 }

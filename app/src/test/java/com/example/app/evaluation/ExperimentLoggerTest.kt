@@ -34,7 +34,7 @@ class ExperimentLoggerTest {
         assertEquals(21, lines.size)
         assertEquals(ExperimentLogger.HEADER, lines.first())
         assertEquals((1L..20L).toSet(), lines.drop(1).map { it.split(';')[1].toLong() }.toSet())
-        assertTrue(lines.all { it.split(';').size == 56 })
+        assertTrue(lines.all { it.split(';').size == 61 })
     }
 
     @Test fun bufferedSnapshotAndCloseKeepAllRows() = runBlocking<Unit> {

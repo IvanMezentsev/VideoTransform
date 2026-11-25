@@ -21,13 +21,74 @@ class SimulatorDataset private constructor(
     val frameHeight: Int,
     val metersPerPixel: Double,
     val initialPose: RobotPose,
-    private val frames: List<SimulatorTruth>
+    private val frames: List<SimulatorTruth>,
+    val mapBytes: ByteArray? = null,
+    val datasetId: String? = null
 ) {
     val frameCount: Int get() = frames.size
     fun truthFor(frameId: Long): SimulatorTruth? = if (frameId < 0 || frameId >= frames.size) null else frames.getOrNull(frameId.toInt())
         ?.takeIf { frameId >= 0 && it.frameId == frameId }
 
     companion object {
+        /** Server data are kept separate from operational telemetry and used for evaluation/ideal heading. */
+        fun fromNetwork(metadata: JSONObject, truth: JSONArray, map: ByteArray,
+            scenario: ExperimentScenario, variant: SimulatorVariant): SimulatorDataset {
+            require(metadata.getString("scenario") == scenario.name && metadata.getString("variant") == variant.assetName)
+            val id = metadata.getString("dataset_id")
+            require(id.matches(Regex("[0-9a-f]{24}")))
+            val fps = metadata.getDouble("fps")
+            val count = metadata.getInt("frame_count")
+            require(fps.isFinite() && fps > 0 && count > 0 && truth.length() == count)
+            val coordinates = metadata.getJSONObject("coordinate_system")
+            val scale = coordinates.getDouble("world_scale_m_per_px")
+            require(scale.isFinite() && scale > 0)
+            val world = metadata.getJSONObject("world_size_px")
+            val camera = metadata.getJSONObject("resolution_px")
+            val initial = metadata.getJSONObject("initial_pose_gt")
+            val pose = RobotPose(initial.getDouble("x"), initial.getDouble("y"), initial.getDouble("theta"))
+            require(listOf(pose.x, pose.y, pose.theta).all { it.isFinite() })
+            val frames = (0 until count).map { index ->
+                val row = truth.getJSONObject(index)
+                val frameId = row.getLong("frame_id")
+                val timestamp = row.getDouble("timestamp_s")
+                val framePose = RobotPose(row.getDouble("x"), row.getDouble("y"), row.getDouble("theta"))
+                val v = row.getDouble("v")
+                val w = row.getDouble("w")
+                val lighting = row.getDouble("lighting")
+                require(frameId == index.toLong() && kotlin.math.abs(timestamp - (index + 1) / fps) < 1e-6 &&
+                    listOf(timestamp, framePose.x, framePose.y, framePose.theta, v, w, lighting).all { it.isFinite() })
+                require(row.getString("variant") == variant.assetName)
+                val type = row.getString("distortion_type")
+                require(type in setOf("none", "affine", "perspective"))
+                val matrix = row.getJSONArray("correction_matrix")
+                require(matrix.length() == 3)
+                val coefficients = (0 until 3).flatMap { y ->
+                    val line = matrix.getJSONArray(y)
+                    require(line.length() == 3)
+                    (0 until 3).map { x -> line.getDouble(x) }
+                }
+                require(coefficients.all { it.isFinite() })
+                SimulatorTruth(frameId, timestamp, framePose, v, w, lighting, type, coefficients)
+            }
+            val width = world.getInt("width")
+            val height = world.getInt("height")
+            val frameWidth = camera.getInt("width")
+            val frameHeight = camera.getInt("height")
+            require(width > 0 && height > 0 && frameWidth > 0 && frameHeight > 0)
+            metadata.optJSONObject("camera_view_size_world_px")?.let { view ->
+                require(view.getInt("width") == frameWidth && view.getInt("height") == frameHeight) {
+                    "Camera scale is not supported by the current localizer"
+                }
+            }
+            metadata.optJSONObject("camera_content_rect_px")?.let { rect ->
+                require(rect.getInt("x") == 0 && rect.getInt("y") == 0 &&
+                    rect.getInt("width") == frameWidth && rect.getInt("height") == frameHeight) {
+                    "Camera padding is not supported by the current localizer"
+                }
+            }
+            return SimulatorDataset("", width, height, frameWidth, frameHeight, scale, pose, frames, map, id)
+        }
+
         fun load(context: Context, scenario: ExperimentScenario, variant: SimulatorVariant = SimulatorVariant.BASELINE): SimulatorDataset {
             val assets = context.applicationContext.assets
             val metadata = assets.open("dataset_metadata.json").bufferedReader().use { JSONObject(it.readText()) }
