@@ -108,11 +108,13 @@ class NetworkFrameSource(
                                 val metadata = if (network != null) item.metadata.copy(
                                     network = network.copy(skippedFrames = item.metadata.frameId - lastDeliveredId - 1)
                                 ) else item.metadata
+                                val conversionStarted = System.nanoTime()
                                 val bytes = item.bytes
                                 encoded.create(1, bytes.size, CvType.CV_8UC1)
                                 encoded.put(0, 0, bytes)
                                 val pixels = Imgcodecs.imdecode(encoded, Imgcodecs.IMREAD_COLOR)
-                                VideoFrame(pixels, metadata).use { frame ->
+                                val conversionMs = (System.nanoTime() - conversionStarted) / 1_000_000.0
+                                VideoFrame(pixels, metadata.copy(sourceConversionMs = conversionMs)).use { frame ->
                                     if (pixels.empty()) throw IOException("JPEG decoding failed")
                                     currentCoroutineContext().ensureActive()
                                     onFrame(frame)

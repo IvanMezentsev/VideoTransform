@@ -29,6 +29,15 @@ import kotlin.math.hypot
  * is declared by the session, including the explicit ideal Ground Truth mode.
  * The caller owns processed pixels and the source->processed matrix.
  */
+data class MapMatchingTimings(
+    val grayscaleMs: Double? = null,
+    val orbMs: Double? = null,
+    val matchingMs: Double? = null,
+    val filterMs: Double? = null,
+    val ransacMs: Double? = null,
+    val indexUpdateMs: Double? = null
+)
+
 class MapLocalizer private constructor(
     private val mapGray: Mat,
     private val mapWidth: Int,
@@ -49,6 +58,8 @@ class MapLocalizer private constructor(
     private val keypoints = MatOfKeyPoint()
     private val emptyMask = Mat()
     private var lastObservedMapping: List<Double>? = null
+    var lastMatchingTimings: MapMatchingTimings = MapMatchingTimings()
+        private set
     var lastObservationResult: LocalizationResult? = null
         private set
 
@@ -62,15 +73,62 @@ class MapLocalizer private constructor(
         } finally { identity.release() }
     }
 
+    /**
+     * Reuses the latest source-to-map observation. In corrected-axis mode the
+     * output center and axis are mapped through inverse correction into the source.
+     * A failed source observation remains failed; it is not replaced with GT.
+     */
+    fun reuseObservation(sourceToProcessed: Mat, width: Int, height: Int, correctedAxes: Boolean): LocalizationResult {
+        val result = requireNotNull(lastObservationResult) { "No observation for this frame" }
+        if (!correctedAxes || result.status != LocalizationStatus.SUCCESS) return result
+        val mapping = lastObservedMapping ?: return result.copy(status = LocalizationStatus.UNRELIABLE, pose = null)
+        val transform = Mat.eye(3, 3, org.opencv.core.CvType.CV_64F)
+        val inverse = Mat()
+        val sourceToWorld = Mat(3, 3, org.opencv.core.CvType.CV_64F)
+        try {
+            for (row in 0 until sourceToProcessed.rows()) {
+                for (col in 0..2) transform.put(row, col, sourceToProcessed.get(row, col)[0])
+            }
+            sourceToWorld.put(0, 0, *mapping.toDoubleArray())
+            if (Core.invert(transform, inverse) == 0.0)
+                return result.copy(status = LocalizationStatus.UNRELIABLE, pose = null)
+            val centerPixel = Point((width - 1) / 2.0, (height - 1) / 2.0)
+            fun world(p: Point): Point? = project(inverse, p)?.let { project(sourceToWorld, it) }
+            val center = world(centerPixel) ?: return result.copy(status = LocalizationStatus.UNRELIABLE, pose = null)
+            val xAxis = world(Point(centerPixel.x + 30.0, centerPixel.y))
+                ?: return result.copy(status = LocalizationStatus.UNRELIABLE, pose = null)
+            val yAxis = world(Point(centerPixel.x, centerPixel.y + 30.0))
+                ?: return result.copy(status = LocalizationStatus.UNRELIABLE, pose = null)
+            val xx = (xAxis.x - center.x) / 30.0
+            val xy = (xAxis.y - center.y) / 30.0
+            val yx = (yAxis.x - center.x) / 30.0
+            val yy = (yAxis.y - center.y) / 30.0
+            val sx = hypot(xx, xy)
+            val sy = hypot(yx, yy)
+            val orthogonality = if (sx > 0 && sy > 0) kotlin.math.abs((xx * yx + xy * yy) / (sx * sy)) else 1.0
+            if (center.x !in 0.0..mapWidth.toDouble() || center.y !in 0.0..mapHeight.toDouble() ||
+                sx !in 0.75..1.25 || sy !in 0.75..1.25 || xx * yy - xy * yx <= 0.0 ||
+                orthogonality > 0.25 || hypot(center.x - lastPose.x, center.y - lastPose.y) > minOf(700.0, 150.0 + failures * 8.0))
+                return result.copy(status = LocalizationStatus.UNRELIABLE, pose = null)
+            return result.copy(pose = RobotPose(center.x, center.y, atan2(xy, xx)))
+        } finally {
+            transform.release(); inverse.release(); sourceToWorld.release()
+        }
+    }
+
     fun estimate(processed: Mat, sourceToProcessed: Mat, sourceWidth: Int, sourceHeight: Int): LocalizationResult {
         val started = System.nanoTime()
         lastObservedMapping = null
+        lastMatchingTimings = MapMatchingTimings()
         val result = estimateFrame(processed, sourceToProcessed, sourceWidth, sourceHeight)
         if (result.pose != null) {
             lastPose = result.pose
             failures = 0
-            if (hypot(lastPose.x - indexX, lastPose.y - indexY) > 250.0)
+            if (hypot(lastPose.x - indexX, lastPose.y - indexY) > 250.0) {
+                val indexStarted = System.nanoTime()
                 updateIndex(lastPose.x, lastPose.y)
+                lastMatchingTimings = lastMatchingTimings.copy(indexUpdateMs = (System.nanoTime() - indexStarted) / 1_000_000.0)
+            }
         } else failures++
         return result.copy(durationMs = (System.nanoTime() - started) / 1_000_000.0)
     }
@@ -85,11 +143,18 @@ class MapLocalizer private constructor(
         val mask = Mat()
         var homography: Mat? = null
         try {
+            var stageStarted = System.nanoTime()
             Imgproc.cvtColor(processed, gray, Imgproc.COLOR_BGR2GRAY)
+            lastMatchingTimings = lastMatchingTimings.copy(grayscaleMs = (System.nanoTime() - stageStarted) / 1_000_000.0)
+            stageStarted = System.nanoTime()
             orb.detectAndCompute(gray, emptyMask, keypoints, descriptors)
+            lastMatchingTimings = lastMatchingTimings.copy(orbMs = (System.nanoTime() - stageStarted) / 1_000_000.0)
             if (descriptors.empty() || mapDescriptors.rows() < 2) return outcome(LocalizationStatus.NO_FEATURES)
             val points = keypoints.toArray()
+            stageStarted = System.nanoTime()
             matcher.knnMatch(descriptors, mapDescriptors, pairs, 2)
+            lastMatchingTimings = lastMatchingTimings.copy(matchingMs = (System.nanoTime() - stageStarted) / 1_000_000.0)
+            stageStarted = System.nanoTime()
             val bestByMapIndex = HashMap<Int, org.opencv.core.DMatch>()
             for (pair in pairs) {
                 val matches = pair.toArray()
@@ -99,10 +164,13 @@ class MapLocalizer private constructor(
                 if (existing == null || match.distance < existing.distance) bestByMapIndex[match.trainIdx] = match
             }
             val matches = bestByMapIndex.values.toList()
+            lastMatchingTimings = lastMatchingTimings.copy(filterMs = (System.nanoTime() - stageStarted) / 1_000_000.0)
             if (matches.size < 8) return outcome(LocalizationStatus.INSUFFICIENT_MATCHES, matches = matches.size)
             src.fromList(matches.map { points[it.queryIdx].pt })
             dst.fromList(matches.map { mapPoints[it.trainIdx].pt })
+            stageStarted = System.nanoTime()
             homography = Calib3d.findHomography(src, dst, Calib3d.RANSAC, 4.0, mask, 1500, 0.995)
+            lastMatchingTimings = lastMatchingTimings.copy(ransacMs = (System.nanoTime() - stageStarted) / 1_000_000.0)
             if (homography.empty()) return outcome(LocalizationStatus.UNRELIABLE, matches = matches.size)
             val accepted = matches.indices.filter { mask.get(it, 0)?.get(0) == 1.0 }
             if (accepted.size < 8 || accepted.size.toDouble() / matches.size < 0.4)

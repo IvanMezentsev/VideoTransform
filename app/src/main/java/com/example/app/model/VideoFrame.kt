@@ -8,7 +8,9 @@ data class FrameMetadata(
     val timestampUs: Long,
     val groundTruth: GroundTruth? = null,
     /** Server-issued metadata; null for assets and legacy MJPEG streams. */
-    val network: NetworkFrameMetadata? = null
+    val network: NetworkFrameMetadata? = null,
+    /** Measured source-side conversion; hardware video decoding itself is asynchronous. */
+    val sourceConversionMs: Double? = null
 )
 
 data class NetworkFrameMetadata(

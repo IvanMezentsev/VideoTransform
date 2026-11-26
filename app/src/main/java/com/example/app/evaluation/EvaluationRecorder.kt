@@ -44,7 +44,9 @@ class EvaluationRecorder(
         orientationMode: String? = null,
         orientationStatus: String? = null,
         orientationReferenceRadians: Double? = null,
-        orientationErrorDegrees: Double? = null
+        orientationErrorDegrees: Double? = null,
+        timings: FrameTimings = FrameTimings(),
+        callbackStartedNs: Long? = null
     ): ExperimentRecord = mutex.withLock {
         check(!closed) { "Evaluation recorder is closed" }
         if (!started) {
@@ -58,13 +60,17 @@ class EvaluationRecorder(
         }
         monitor.recordFrame(processed.processingTimeMs)
         val resources = monitor.sample()
+        val qualityStarted = System.nanoTime()
         val quality = if (reference == null) QualityMetrics()
             else evaluator.evaluate(reference.pixels, processed.pixels)
+        val qualityMs = if (reference == null) null else (System.nanoTime() - qualityStarted) / 1_000_000.0
+        val measuredTimings = timings.copy(qualityMs = qualityMs,
+            callbackBeforeLogMs = callbackStartedNs?.let { (System.nanoTime() - it) / 1_000_000.0 })
         ExperimentRecord(
             metadata.timestampUs, metadata.frameId, scenario,
             processed.decision.transform, processed.decision.interpolation,
             processed.processingTimeMs, quality, resources, reference?.metadata?.frameId, poseEvaluation, processed.decision, groundTruthDistortion, geometryEvaluation,
-            orientationMode, orientationStatus, orientationReferenceRadians, orientationErrorDegrees, metadata.network
+            orientationMode, orientationStatus, orientationReferenceRadians, orientationErrorDegrees, metadata.network, measuredTimings
         ).also { logger.append(it) }
     }
 }

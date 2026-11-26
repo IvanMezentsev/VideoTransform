@@ -15,7 +15,8 @@ class ProcessedFrame(
     val pixels: Mat,
     val decision: ProcessingDecision,
     val processingTimeMs: Double,
-    private val ownsPixels: Boolean = true
+    private val ownsPixels: Boolean = true,
+    val selectionTimeMs: Double? = null
 ) : AutoCloseable {
     override fun close() { if (ownsPixels) pixels.release() }
 }
@@ -57,11 +58,13 @@ class AdaptiveProcessingPipeline(
         try {
         return withContext(Dispatchers.IO) { mutex.withLock {
         val settings = mutableSettings.value
+        val selectionStarted = System.nanoTime()
         val decision = selector.select(
             inputs.copy(affineAvailable = affineMatrix != null, perspectiveAvailable = homography != null),
             settings,
             previous.takeIf { settings == previousSettings }
         )
+        val selectionTimeMs = (System.nanoTime() - selectionStarted) / 1_000_000.0
         val identity = if (decision.mode == SelectionMode.AUTOMATIC && decision.geometry == GeometryRequirement.NONE)
             Mat.eye(2, 3, CvType.CV_64F) else null
         val measured = try {
@@ -73,7 +76,7 @@ class AdaptiveProcessingPipeline(
         } finally { identity?.release() }
         val pixels = measured.pixels
         try {
-            val result = ProcessedFrame(pixels, decision, measured.processingTimeMs, ownsPixels = outputBuffer == null)
+            val result = ProcessedFrame(pixels, decision, measured.processingTimeMs, ownsPixels = outputBuffer == null, selectionTimeMs = selectionTimeMs)
             previous = decision
             previousSettings = settings
             undelivered = result

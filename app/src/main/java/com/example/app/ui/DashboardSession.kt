@@ -9,6 +9,7 @@ import com.example.app.data.VideoSource
 import com.example.app.data.VideoSourceRepository
 import com.example.app.evaluation.EvaluationRecorder
 import com.example.app.evaluation.ExperimentLogger
+import com.example.app.evaluation.FrameTimings
 import com.example.app.evaluation.ImageQualityMetrics
 import com.example.app.evaluation.GeometryEvaluator
 import com.example.app.evaluation.PerformanceMonitor
@@ -82,13 +83,15 @@ class DashboardSession(
             put("perspective_strength", config.perspective)
             put("reference", if (config.compareLanczos) "LANCZOS4_SAME_GEOMETRY_BASELINE_NOT_GROUND_TRUTH" else "NONE")
             put("quality", "8-bit grayscale; global SSIM; centered NCC")
+            put("timing_semantics", "Milliseconds; source_conversion is JPEG decode or YUV-to-BGR conversion, excluding asynchronous MediaCodec decode; geometry_observation includes its map matching; localization_work excludes reused observation; Lanczos is zero when output reused; callback_before_log excludes source conversion, CSV write and UI publication; blank means stage not run")
+            put("map_timing_semantics", "Per-frame source observation in automatic mode, or output localization in manual mode; grayscale=cvtColor, orb=detectAndCompute, matching=knnMatch, filter=ratio and uniqueness, ransac=findHomography only, index_update=local map index rebuild; blank means stage not executed; initial map index setup is excluded; all are parts of observation or localization and must not be added to its total")
             put("resource_sample_period_ms", 1000)
             put("automatic_target_frame_ms", 1000.0 / 30)
             put("localization", if (config.localizationEnabled && (config.videoSource() is VideoSource.Asset || config.videoSource() is VideoSource.HttpMjpeg)) "ORB_RANSAC_LOCAL_MAP_KNOWN_INITIAL_POSE_HEADING_SOURCE_DECLARED_SEPARATELY" else "UNAVAILABLE")
             put("motion_telemetry", if (config.videoSource() is VideoSource.Asset || config.videoSource() is VideoSource.HttpMjpeg) "SYNCHRONIZED_SIMULATOR_V_W" else "UNAVAILABLE")
             put("motion_normalization", "abs(v)/1.0_m_s; abs(w)/0.8_rad_s; clamp_0_1")
             put("automatic_geometry", "ORB_RANSAC_MAP_RESIDUAL; 4px threshold; unavailable uses identity; heading source explicitly declared")
-            put("pose_evaluation_geometry", "AUTOMATIC_WITH_HEADING_USES_CORRECTED_CENTER_AND_AXIS; HEADING_IS_NOT_INDEPENDENT")
+            put("pose_evaluation_geometry", "AUTOMATIC_REUSES_SOURCE_TO_MAP_OBSERVATION; WITH_HEADING_USES_INVERSE_CORRECTION_FOR_OUTPUT_CENTER_AND_AXIS; HEADING_IS_NOT_INDEPENDENT")
             put("orientation_mode", config.orientationMode.name)
             put("orientation_reference", when (config.orientationMode) {
                 OrientationMode.VISUAL -> "NO_EXTERNAL_HEADING"
@@ -168,8 +171,12 @@ class DashboardSession(
                             ?: truth?.let { MotionTelemetry(it.speedMetersPerSecond, it.angularSpeedRadiansPerSecond) }
                         if (dataset != null && live.settings.mode == SelectionMode.AUTOMATIC && localizer == null)
                             localizer = MapLocalizer.create(appContext, dataset)
+                        val observationStarted = System.nanoTime()
                         val observed = if (live.settings.mode == SelectionMode.AUTOMATIC)
                             localizer?.observeGeometry(input.pixels, orientationTheta) else null
+                        val observationMs = if (live.settings.mode == SelectionMode.AUTOMATIC && localizer != null)
+                            (System.nanoTime() - observationStarted) / 1_000_000.0 else null
+                        var matchingTimings = if (live.settings.mode == SelectionMode.AUTOMATIC) localizer?.lastMatchingTimings else null
                         val geometry = observed?.geometry ?: GeometryRequirement.NONE
                         pipeline.configure(live.settings.copy(automaticGeometry = geometry))
                         val automatic = live.settings.mode == SelectionMode.AUTOMATIC
@@ -200,6 +207,7 @@ class DashboardSession(
                                 val geometryEvaluation = truth?.correctionMatrix?.let {
                                     GeometryEvaluator.evaluate(it, coefficients, input.pixels.cols(), input.pixels.rows())
                                 }
+                                var localizationMs: Double? = null
                                 val poseEvaluation = if (dataset != null && localizer != null && config.localizationEnabled) {
                                     // With an external heading the corrected image axes are the intended
                                     // camera axes. This makes heading evaluation dependent on that input.
@@ -207,14 +215,21 @@ class DashboardSession(
                                         buffers.identity
                                     else if (processed.decision.transform == TransformType.AFFINE) activeAffine else homography
                                     val estimator = requireNotNull(localizer)
-                                    // An identity warp preserves every pixel, so matching the output
-                                    // again cannot provide independent image evidence.
-                                    val estimate = if (processed.decision.mode == SelectionMode.AUTOMATIC &&
-                                        observed?.geometry == GeometryRequirement.NONE)
-                                        requireNotNull(estimator.lastObservationResult)
-                                    else estimator.estimate(processed.pixels, matrix, input.pixels.cols(), input.pixels.rows())
+                                    // Reuse the source-to-map observation for every automatic warp.
+                                    // Heading mode evaluates the corrected image's center and axes.
+                                    val estimate = if (processed.decision.mode == SelectionMode.AUTOMATIC) {
+                                        val correction = if (processed.decision.transform == TransformType.AFFINE) activeAffine else homography
+                                        estimator.reuseObservation(correction, input.pixels.cols(), input.pixels.rows(), orientationTheta != null)
+                                    } else {
+                                        val localizationStarted = System.nanoTime()
+                                        estimator.estimate(processed.pixels, matrix, input.pixels.cols(), input.pixels.rows()).also {
+                                            matchingTimings = estimator.lastMatchingTimings
+                                            localizationMs = (System.nanoTime() - localizationStarted) / 1_000_000.0
+                                        }
+                                    }
                                     PoseEvaluation.calculate(truth, estimate, dataset.metersPerPixel)
                                 } else null
+                                val referenceStarted = System.nanoTime()
                                 val referencePixels = if (config.compareLanczos &&
                                     processed.decision.interpolation == Interpolation.LANCZOS4) {
                                     processed.pixels
@@ -225,6 +240,14 @@ class DashboardSession(
                                         processed.decision.transform, Interpolation.LANCZOS4, buffers.reference
                                     ).pixels
                                 } else null
+                                val referenceMs = if (!config.compareLanczos) null
+                                    else if (processed.decision.interpolation == Interpolation.LANCZOS4) 0.0
+                                    else (System.nanoTime() - referenceStarted) / 1_000_000.0
+                                val previewStarted = System.nanoTime()
+                                val bitmap = preview(processed.pixels, buffers)
+                                val previewMs = (System.nanoTime() - previewStarted) / 1_000_000.0
+                                var published = false
+                                try {
                                 val record = outputLock.withLock {
                                         recorder.record(
                                             input.metadata, config.scenario, processed,
@@ -238,19 +261,29 @@ class DashboardSession(
                                                 else -> "UNAVAILABLE"
                                             },
                                             orientationReferenceRadians = orientationTheta,
-                                            orientationErrorDegrees = orientationErrorDegrees
+                                            orientationErrorDegrees = orientationErrorDegrees,
+                                            timings = FrameTimings(
+                                                sourceConversionMs = input.metadata.sourceConversionMs,
+                                                geometryObservationMs = observationMs,
+                                                selectionMs = processed.selectionTimeMs,
+                                                localizationMs = localizationMs,
+                                                lanczosReferenceMs = referenceMs,
+                                                previewMs = previewMs,
+                                                mapGrayscaleMs = matchingTimings?.grayscaleMs,
+                                                mapOrbMs = matchingTimings?.orbMs,
+                                                mapMatchingMs = matchingTimings?.matchingMs,
+                                                mapFilterMs = matchingTimings?.filterMs,
+                                                mapRansacMs = matchingTimings?.ransacMs,
+                                                mapIndexUpdateMs = matchingTimings?.indexUpdateMs
+                                            ),
+                                            callbackStartedNs = frameStarted
                                         )
                                 }
-                                val evaluationMs = (System.nanoTime() - evaluationStarted) / 1_000_000.0
+                                val evaluationMs = (System.nanoTime() - evaluationStarted) / 1_000_000.0 - previewMs
                                 cpuLoad = (record.resources.processCpuPercent ?: 0.0) / 100.0
-                                val previewStarted = System.nanoTime()
-                                val bitmap = preview(processed.pixels, buffers)
-                                val previewMs = (System.nanoTime() - previewStarted) / 1_000_000.0
                                 val workMs = (System.nanoTime() - frameStarted) / 1_000_000.0
                                 val pressure = (workMs / (1000.0 / 30) * 0.7).coerceIn(0.0, 1.0)
                                 workPressure = workPressure * 0.8 + pressure * 0.2
-                                var published = false
-                                try {
                                     currentCoroutineContext().ensureActive()
                                     onFrame(DashboardFrame(bitmap, record, ++count, change, evaluationMs, previewMs, workMs))
                                     published = true

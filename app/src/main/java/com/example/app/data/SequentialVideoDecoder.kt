@@ -63,10 +63,12 @@ internal class SequentialVideoDecoder {
                 if (output >= 0) {
                     try {
                         if (info.size > 0 && info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0) {
+                            val conversionStarted = System.nanoTime()
                             val pixels = (codec.getOutputImage(output)
                                 ?: throw IOException("Decoder does not expose YUV output images")).use {
                                 converter.toBgr(it, rotation)
                             }
+                            val conversionMs = (System.nanoTime() - conversionStarted) / 1_000_000.0
                             if (firstPts == null) {
                                 firstPts = info.presentationTimeUs
                                 originNs = SystemClock.elapsedRealtimeNanos()
@@ -77,7 +79,7 @@ internal class SequentialVideoDecoder {
                                 if (remainingUs > 0) delay((remainingUs + 999) / 1000)
                             }
                             currentCoroutineContext().ensureActive()
-                            onFrame(VideoFrame(pixels, FrameMetadata(frameId++, info.presentationTimeUs)))
+                            onFrame(VideoFrame(pixels, FrameMetadata(frameId++, info.presentationTimeUs, sourceConversionMs = conversionMs)))
                         }
                         outputEnded = info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
                     } finally { codec.releaseOutputBuffer(output, false) }

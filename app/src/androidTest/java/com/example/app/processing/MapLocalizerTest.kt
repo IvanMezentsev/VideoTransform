@@ -43,9 +43,32 @@ class MapLocalizerTest {
                         perspective.put(2, 0, 0.08 / frame.pixels.cols())
                         try {
                             for ((matrix, type) in listOf(affine to TransformType.AFFINE, perspective to TransformType.PERSPECTIVE)) {
+                                assertNotNull(localizer.observeGeometry(frame.pixels))
+                                val timings = localizer.lastMatchingTimings
+                                Log.i("MapStageTiming", "$type $timings")
+                                assertTrue(timings.grayscaleMs!! >= 0.0)
+                                assertTrue(timings.orbMs!! >= 0.0)
+                                assertTrue(timings.matchingMs!! >= 0.0)
+                                assertTrue(timings.filterMs!! >= 0.0)
+                                assertTrue(timings.ransacMs!! >= 0.0)
+                                val reusedSource = localizer.reuseObservation(matrix, frame.pixels.cols(), frame.pixels.rows(), false)
+                                val reusedCorrected = localizer.reuseObservation(matrix, frame.pixels.cols(), frame.pixels.rows(), true)
+                                assertEquals(LocalizationStatus.SUCCESS, reusedSource.status)
+                                assertEquals(LocalizationStatus.SUCCESS, reusedCorrected.status)
                                 val transformed = GeometricProcessor().transform(frame.pixels, matrix, frame.pixels.size(), type, Interpolation.BILINEAR)
                                 try {
+                                    val identity = Mat.eye(2, 3, CvType.CV_64F)
+                                    val correctedResult = try {
+                                        localizer.estimate(transformed, identity, frame.pixels.cols(), frame.pixels.rows())
+                                    } finally { identity.release() }
+                                    assertEquals(LocalizationStatus.SUCCESS, correctedResult.status)
+                                    assertTrue(kotlin.math.hypot(reusedCorrected.pose!!.x - correctedResult.pose!!.x,
+                                        reusedCorrected.pose.y - correctedResult.pose.y) < 25.0)
+                                    val correctedAngle = reusedCorrected.pose.theta - correctedResult.pose.theta
+                                    assertTrue(kotlin.math.abs(kotlin.math.atan2(kotlin.math.sin(correctedAngle), kotlin.math.cos(correctedAngle))) < Math.toRadians(5.0))
                                     val result = localizer.estimate(transformed, matrix, frame.pixels.cols(), frame.pixels.rows())
+                                    assertTrue(kotlin.math.hypot(reusedSource.pose!!.x - result.pose!!.x,
+                                        reusedSource.pose.y - result.pose.y) < 25.0)
                                     val evaluation = PoseEvaluation.calculate(truth, result, dataset.metersPerPixel)
                                     Log.i("MapLocalizationTest", "$type result=$result errorPx=${evaluation.positionErrorPx} angle=${evaluation.angleErrorDegrees}")
                                     assertEquals(LocalizationStatus.SUCCESS, result.status)

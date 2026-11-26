@@ -34,7 +34,32 @@ class ExperimentLoggerTest {
         assertEquals(21, lines.size)
         assertEquals(ExperimentLogger.HEADER, lines.first())
         assertEquals((1L..20L).toSet(), lines.drop(1).map { it.split(';')[1].toLong() }.toSet())
-        assertTrue(lines.all { it.split(';').size == 61 })
+        assertTrue(lines.all { it.split(';').size == ExperimentLogger.HEADER.split(';').size })
+    }
+
+    @Test fun timingsAreMappedToTheirColumnsAndMissingStagesStayEmpty() {
+        val headers = ExperimentLogger.HEADER.split(';')
+        val fields = ExperimentLogger.encode(record().copy(timings = FrameTimings(
+            sourceConversionMs = 1.25, geometryObservationMs = 12.5, selectionMs = 0.2,
+            lanczosReferenceMs = 0.0, qualityMs = 3.5, previewMs = 4.0, callbackBeforeLogMs = 21.45,
+            mapGrayscaleMs = 1.1, mapOrbMs = 2.2, mapMatchingMs = 3.3, mapFilterMs = 4.4, mapRansacMs = 5.5
+        ))).split(';')
+        assertEquals(headers.size, fields.size)
+        fun field(name: String) = fields[headers.indexOf(name).also { assertTrue(it >= 0) }]
+        assertEquals("1,25", field("source_conversion_ms"))
+        assertEquals("12,5", field("geometry_observation_ms"))
+        assertEquals("0,2", field("selection_ms"))
+        assertEquals("", field("localization_work_ms"))
+        assertEquals("0,0", field("lanczos_reference_ms"))
+        assertEquals("3,5", field("quality_metrics_ms"))
+        assertEquals("4,0", field("preview_ms"))
+        assertEquals("21,45", field("callback_before_log_ms"))
+        assertEquals("1,1", field("map_grayscale_ms"))
+        assertEquals("2,2", field("map_orb_ms"))
+        assertEquals("3,3", field("map_matching_ms"))
+        assertEquals("4,4", field("map_filter_ms"))
+        assertEquals("5,5", field("map_ransac_ms"))
+        assertEquals("", field("map_index_update_ms"))
     }
 
     @Test fun bufferedSnapshotAndCloseKeepAllRows() = runBlocking<Unit> {

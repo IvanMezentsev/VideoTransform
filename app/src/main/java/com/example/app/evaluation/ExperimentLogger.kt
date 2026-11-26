@@ -14,6 +14,24 @@ import java.io.File
 import java.io.IOException
 import java.util.UUID
 
+/** Durations are wall-clock milliseconds; null means not performed or measured. */
+data class FrameTimings(
+    val sourceConversionMs: Double? = null,
+    val geometryObservationMs: Double? = null,
+    val selectionMs: Double? = null,
+    val localizationMs: Double? = null,
+    val lanczosReferenceMs: Double? = null,
+    val qualityMs: Double? = null,
+    val previewMs: Double? = null,
+    val callbackBeforeLogMs: Double? = null,
+    val mapGrayscaleMs: Double? = null,
+    val mapOrbMs: Double? = null,
+    val mapMatchingMs: Double? = null,
+    val mapFilterMs: Double? = null,
+    val mapRansacMs: Double? = null,
+    val mapIndexUpdateMs: Double? = null
+)
+
 data class ExperimentRecord(
     val timestampUs: Long,
     val frameId: Long,
@@ -33,7 +51,8 @@ data class ExperimentRecord(
     val orientationStatus: String? = null,
     val orientationReferenceRadians: Double? = null,
     val orientationErrorDegrees: Double? = null,
-    val network: NetworkFrameMetadata? = null
+    val network: NetworkFrameMetadata? = null,
+    val timings: FrameTimings = FrameTimings()
 )
 
 /** Use File(context.filesDir, "experiments"). One new CSV per logger/experiment. */
@@ -96,7 +115,7 @@ class ExperimentLogger(
     }
 
     companion object {
-        const val HEADER = "timestamp_us;frame_id;reference_frame_id;scenario;transform;interpolation;processing_time_ms;mse;psnr_db;ssim_global;ambe;ncc_centered;ram_pss_bytes;cpu_capacity_percent;fps;java_heap_bytes;localization_status;localization_time_ms;matches;inliers;estimated_x_px;estimated_y_px;estimated_theta_rad;ground_truth_x_px;ground_truth_y_px;ground_truth_theta_rad;position_error_px;position_error_m;angle_error_deg;ground_truth_timestamp_s;speed_m_s;angular_speed_rad_s;lighting;selection_mode;geometry_requirement;decision_reason;telemetry_source;input_v_m_s;input_w_rad_s;input_linear_normalized;input_angular_normalized;input_frame_change;input_system_load;motion_signal;selection_pressure;quality_cap;ground_truth_distortion;geometry_observation_status;affine_residual_px;perspective_residual_px;correction_rmse_px;correction_samples;orientation_mode;orientation_status;orientation_reference_rad;orientation_reference_error_deg;dataset_id;stream_id;stream_mode;skipped_frames;cumulative_yaw_rad"
+        const val HEADER = "timestamp_us;frame_id;reference_frame_id;scenario;transform;interpolation;processing_time_ms;mse;psnr_db;ssim_global;ambe;ncc_centered;ram_pss_bytes;cpu_capacity_percent;fps;java_heap_bytes;localization_status;localization_time_ms;matches;inliers;estimated_x_px;estimated_y_px;estimated_theta_rad;ground_truth_x_px;ground_truth_y_px;ground_truth_theta_rad;position_error_px;position_error_m;angle_error_deg;ground_truth_timestamp_s;speed_m_s;angular_speed_rad_s;lighting;selection_mode;geometry_requirement;decision_reason;telemetry_source;input_v_m_s;input_w_rad_s;input_linear_normalized;input_angular_normalized;input_frame_change;input_system_load;motion_signal;selection_pressure;quality_cap;ground_truth_distortion;geometry_observation_status;affine_residual_px;perspective_residual_px;correction_rmse_px;correction_samples;orientation_mode;orientation_status;orientation_reference_rad;orientation_reference_error_deg;dataset_id;stream_id;stream_mode;skipped_frames;cumulative_yaw_rad;source_conversion_ms;geometry_observation_ms;selection_ms;localization_work_ms;lanczos_reference_ms;quality_metrics_ms;preview_ms;callback_before_log_ms;map_grayscale_ms;map_orb_ms;map_matching_ms;map_filter_ms;map_ransac_ms;map_index_update_ms"
 
         internal fun encode(record: ExperimentRecord): String = with(record) {
             listOf(
@@ -125,7 +144,11 @@ class ExperimentLogger(
                 selectionDecision?.inputs?.observedGeometry?.perspectiveDeviationPx,
                 geometryEvaluation?.rmsePx, geometryEvaluation?.samples,
                 orientationMode, orientationStatus, orientationReferenceRadians, orientationErrorDegrees,
-                network?.datasetId, network?.streamId, network?.streamMode, network?.skippedFrames, network?.cumulativeYawRadians
+                network?.datasetId, network?.streamId, network?.streamMode, network?.skippedFrames, network?.cumulativeYawRadians,
+                timings.sourceConversionMs, timings.geometryObservationMs, timings.selectionMs, timings.localizationMs,
+                timings.lanczosReferenceMs, timings.qualityMs, timings.previewMs, timings.callbackBeforeLogMs,
+                timings.mapGrayscaleMs, timings.mapOrbMs, timings.mapMatchingMs, timings.mapFilterMs,
+                timings.mapRansacMs, timings.mapIndexUpdateMs
             ).joinToString(";") { value ->
                 // Spreadsheet-friendly numbers for locales using comma decimals.
                 when (value) {
