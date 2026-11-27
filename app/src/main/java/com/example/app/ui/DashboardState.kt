@@ -60,5 +60,7 @@ data class DashboardState(
     val status: String = "Готово до експерименту",
     val error: String? = null,
     val saving: Boolean = false,
-    val savedPath: String? = null
+    val savedPath: String? = null,
+    val exporting: Boolean = false,
+    val exportMessage: String? = null
 )

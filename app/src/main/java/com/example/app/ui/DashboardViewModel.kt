@@ -1,6 +1,10 @@
 package com.example.app.ui
 
 import android.app.Application
+import android.net.Uri
+import com.example.app.evaluation.writeExperimentArchive
+import java.io.File
+import java.io.IOException
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -84,10 +88,32 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         mutableState.update { it.copy(controls = it.controls.copy(settings = settings)) }
     }
 
+    fun exportLog(destination: Uri) {
+        val path = mutableState.value.savedPath ?: return
+        if (mutableState.value.exporting) return
+        mutableState.update { it.copy(exporting = true, error = null, exportMessage = null) }
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    val stream = getApplication<Application>().contentResolver.openOutputStream(destination, "w")
+                        ?: throw IOException("Не вдалося відкрити файл для запису")
+                    stream.use { writeExperimentArchive(File(path), it) }
+                }
+                mutableState.update { it.copy(exportMessage = "Архів CSV і JSON збережено у вибраному місці") }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                mutableState.update { it.copy(error = "Не вдалося експортувати архів: ${error.message ?: error.javaClass.simpleName}") }
+            } finally {
+                mutableState.update { it.copy(exporting = false) }
+            }
+        }
+    }
+
     fun saveLog() {
         val current = session ?: return
         if (mutableState.value.saving) return
-        mutableState.update { it.copy(saving = true, savedPath = null, error = null) }
+        mutableState.update { it.copy(saving = true, error = null, exportMessage = null) }
         viewModelScope.launch {
             try {
                 val file = current.saveSnapshot()

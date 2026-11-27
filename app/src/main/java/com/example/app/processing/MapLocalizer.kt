@@ -42,11 +42,13 @@ class MapLocalizer private constructor(
     private val mapGray: Mat,
     private val mapWidth: Int,
     private val mapHeight: Int,
-    initialPose: RobotPose
+    initialPose: RobotPose,
+    mapFeatureLimit: Int
 ) : AutoCloseable {
     private var mapPoints: Array<out KeyPoint> = emptyArray()
     private val mapDescriptors = Mat()
-    private val mapOrb = ORB.create(9000, 1.2f, 8, 31, 0, 2, ORB.HARRIS_SCORE, 31, 8)
+    private val mapOrb = ORB.create(mapFeatureLimit, 1.2f, 8, 31, 0, 2, ORB.HARRIS_SCORE, 31, 8)
+    val indexedDescriptorCount: Int get() = mapDescriptors.rows()
     private var indexX = initialPose.x
     private var indexY = initialPose.y
     private var lastPose = initialPose
@@ -239,7 +241,8 @@ class MapLocalizer private constructor(
     }
 
     companion object {
-        fun create(context: Context, dataset: SimulatorDataset): MapLocalizer {
+        fun create(context: Context, dataset: SimulatorDataset, mapFeatureLimit: Int = 9000): MapLocalizer {
+            require(mapFeatureLimit >= 8) { "Map feature limit must be at least 8" }
             val bitmap = dataset.mapBytes?.let { bytes ->
                 BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
             } ?: if (dataset.mapBytes != null) error("Cannot decode network map") else
@@ -253,7 +256,7 @@ class MapLocalizer private constructor(
                 }
                 Utils.bitmapToMat(bitmap, rgba)
                 Imgproc.cvtColor(rgba, gray, Imgproc.COLOR_RGBA2GRAY)
-                val localizer = MapLocalizer(gray, dataset.mapWidth, dataset.mapHeight, dataset.initialPose)
+                val localizer = MapLocalizer(gray, dataset.mapWidth, dataset.mapHeight, dataset.initialPose, mapFeatureLimit)
                 try {
                     localizer.updateIndex(dataset.initialPose.x, dataset.initialPose.y)
                     return localizer

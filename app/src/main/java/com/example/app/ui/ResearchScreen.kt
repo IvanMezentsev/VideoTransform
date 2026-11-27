@@ -35,7 +35,8 @@ fun ResearchScreen(
     onScenario: (ExperimentScenario) -> Unit,
     onAlgorithms: (SelectionSettings) -> Unit,
     onRun: () -> Unit,
-    onSave: () -> Unit
+    onSave: () -> Unit,
+    onExport: () -> Unit = {}
 ) {
     Scaffold { insets ->
         LazyColumn(
@@ -97,8 +98,16 @@ fun ResearchScreen(
                 }
             }
             state.savedPath?.let { path ->
-                item { Text("CSV збережено:\n$path\nПоруч збережено опис протоколу.",
-                    modifier = Modifier.widthIn(max = 960.dp).fillMaxWidth().testTag("SavedPath")) }
+                item {
+                    Column(Modifier.widthIn(max = 960.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Лог збережено: ${java.io.File(path).name}", modifier = Modifier.testTag("SavedPath"))
+                        OutlinedButton(onClick = onExport, enabled = !state.exporting && !state.saving,
+                            modifier = Modifier.testTag("ExportLogButton")) {
+                            Text(if (state.exporting) "Експорт…" else "Експортувати CSV і протокол (ZIP)")
+                        }
+                        state.exportMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                    }
+                }
             }
             item { Telemetry(state.frame) }
             item { ImageQualityPanel(state, onConfig) }
