@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.app.data.SimulatorVariant
 import com.example.app.model.ExperimentScenario
@@ -78,16 +79,16 @@ fun ResearchScreen(
                 }
             }
             item {
-                Row(Modifier.widthIn(max = 960.dp).fillMaxWidth(),
+                Row(Modifier.widthIn(max = 960.dp).fillMaxWidth().height(IntrinsicSize.Min),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Button(onClick = onRun, enabled = OpenCvRuntime.isReady,
-                        modifier = Modifier.weight(1f).testTag("RunButton")) {
-                        Text(if (state.requested) "Зупинити" else "Запустити")
+                        modifier = Modifier.weight(1f).fillMaxHeight().testTag("RunButton")) {
+                        Text(if (state.requested) "Зупинити" else "Запустити", textAlign = TextAlign.Center)
                     }
                     OutlinedButton(onClick = onSave,
                         enabled = state.frame != null && !state.saving,
-                        modifier = Modifier.weight(1f).testTag("SaveButton")) {
-                        Text(if (state.saving) "Збереження…" else "Зберегти лог експерименту")
+                        modifier = Modifier.weight(1f).fillMaxHeight().testTag("SaveButton")) {
+                        Text(if (state.saving) "Збереження…" else "Зберегти лог експерименту", textAlign = TextAlign.Center)
                     }
                 }
             }

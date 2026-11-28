@@ -84,7 +84,6 @@ class DashboardSession(
             put("reference", if (config.compareLanczos) "LANCZOS4_SAME_GEOMETRY_BASELINE_NOT_GROUND_TRUTH" else "NONE")
             put("quality", "8-bit grayscale; global SSIM; centered NCC")
             put("timing_semantics", "Milliseconds; source_conversion is JPEG decode or YUV-to-BGR conversion, excluding asynchronous MediaCodec decode; geometry_observation includes its map matching; localization_work excludes reused observation; Lanczos is zero when output reused; callback_before_log excludes source conversion, CSV write and UI publication; blank means stage not run")
-            put("map_timing_semantics", "Per-frame source observation in automatic mode, or output localization in manual mode; grayscale=cvtColor, orb=detectAndCompute, matching=knnMatch, filter=ratio and uniqueness, ransac=findHomography only, index_update=local map index rebuild; blank means stage not executed; initial map index setup is excluded; all are parts of observation or localization and must not be added to its total")
             put("resource_sample_period_ms", 1000)
             put("automatic_target_frame_ms", 1000.0 / 30)
             put("localization", if (config.localizationEnabled && (config.videoSource() is VideoSource.Asset || config.videoSource() is VideoSource.HttpMjpeg)) "ORB_RANSAC_LOCAL_MAP_KNOWN_INITIAL_POSE_HEADING_SOURCE_DECLARED_SEPARATELY" else "UNAVAILABLE")
@@ -176,7 +175,6 @@ class DashboardSession(
                             localizer?.observeGeometry(input.pixels, orientationTheta) else null
                         val observationMs = if (live.settings.mode == SelectionMode.AUTOMATIC && localizer != null)
                             (System.nanoTime() - observationStarted) / 1_000_000.0 else null
-                        var matchingTimings = if (live.settings.mode == SelectionMode.AUTOMATIC) localizer?.lastMatchingTimings else null
                         val geometry = observed?.geometry ?: GeometryRequirement.NONE
                         pipeline.configure(live.settings.copy(automaticGeometry = geometry))
                         val automatic = live.settings.mode == SelectionMode.AUTOMATIC
@@ -223,7 +221,6 @@ class DashboardSession(
                                     } else {
                                         val localizationStarted = System.nanoTime()
                                         estimator.estimate(processed.pixels, matrix, input.pixels.cols(), input.pixels.rows()).also {
-                                            matchingTimings = estimator.lastMatchingTimings
                                             localizationMs = (System.nanoTime() - localizationStarted) / 1_000_000.0
                                         }
                                     }
@@ -268,13 +265,7 @@ class DashboardSession(
                                                 selectionMs = processed.selectionTimeMs,
                                                 localizationMs = localizationMs,
                                                 lanczosReferenceMs = referenceMs,
-                                                previewMs = previewMs,
-                                                mapGrayscaleMs = matchingTimings?.grayscaleMs,
-                                                mapOrbMs = matchingTimings?.orbMs,
-                                                mapMatchingMs = matchingTimings?.matchingMs,
-                                                mapFilterMs = matchingTimings?.filterMs,
-                                                mapRansacMs = matchingTimings?.ransacMs,
-                                                mapIndexUpdateMs = matchingTimings?.indexUpdateMs
+                                                previewMs = previewMs
                                             ),
                                             callbackStartedNs = frameStarted
                                         )

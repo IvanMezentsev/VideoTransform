@@ -56,9 +56,9 @@ dataset ID, v/w, cumulative yaw and skipped-frame count. IDs must increase, time
 must increase, all mode must be complete, and realtime may skip frames. Legacy MJPEG
 without server headers still uses monotonic arrival timestamps and local frame IDs.
 
-Put MP4s in app/src/main/assets/s1_video.mp4, etc., or supply app-readable absolute
-paths. Six scenario demo videos are bundled in assets. Assets are copied cancellably to a unique cache
-file, including compressed assets; the file is deleted after the reader closes.
+Bundled S1–S6 videos and their baseline, affine, perspective and dynamic variants
+are stored in assets with matching metadata. Assets are copied cancellably to a unique
+cache file, including compressed assets; the file is deleted after the reader closes.
 MediaExtractor/MediaCodec decode sequentially, with actual output presentation timestamps.
 No per-frame seeking or Bitmap intermediate is used. Flexible YUV420 output is copied
 with row/pixel strides and crop offsets into reusable NV21 storage, then converted to
@@ -250,16 +250,11 @@ unpublished bitmaps are recycled. Native frame Mats are never passed into Compos
 Network uses the selected scenario URL on 127.0.0.1:5050. When the server runs on the
 computer, connect the Android device and run `adb reverse tcp:5050 tcp:5050` on that
 computer; 127.0.0.1 otherwise refers to the device itself.
-The dashboard source choices are Мережа and Файл. File selection opens the Android
-OpenDocument picker filtered to video/*. The returned content URI is passed directly
-to MediaExtractor.setDataSource(context, uri, null) on Dispatchers.IO; no real
-filesystem path is inferred and no broad storage permission is requested.
-The app takes a persistable read grant when offered by the provider. Cancelling the
-picker preserves the existing selection. The chosen display name is queried on IO.
-The initial source is Файл with bundled demo S2 baseline (assets/s2_baseline_video.mp4).
-In file mode S1–S6 select the scenario; baseline, affine, perspective and dynamic select
-the corresponding video and synchronized JSON from dataset_metadata.json. Choosing a
-scenario or variant clears a custom URI. The selected variant is recorded in protocol.json.
+The dashboard source choices are Мережа and Вбудовані відео. The initial source is
+bundled S2 baseline (assets/s2_baseline_video.mp4). S1–S6 select the scenario;
+baseline, affine, perspective and dynamic select the corresponding video and
+synchronized JSON from dataset_metadata.json. The selected variant is recorded in
+the experiment protocol. The dashboard does not offer custom video selection.
 In network mode S1–S6 and the variant select the server v8 endpoint. Users can choose
 all (ordered complete playback) or realtime (server may skip frames). Per-frame logs
 include dataset_id, stream_id, mode, skipped_frames and cumulative_yaw_rad.
@@ -274,9 +269,11 @@ correction_samples records the remaining count. This diagnostic includes unobser
 absolute translation/rotation and is not a pose error. It is computed after selection;
 the simulator correction matrix is never an estimator input. Results need calibration and
 comparison across complete scenarios before any accuracy or real-time claims.
-The UI labels the active input as Демо or Власний файл. No extra filename fields or
-per-asset buttons are shown. Read/decode failures are shown in the UI.
-The data module also retains LocalFile support for programmatic consumers.
+The UI shows the selected built-in asset and reports read/decode failures.
+The data module retains LocalFile and Document support for programmatic consumers.
+The save button creates a CSV snapshot and matching JSON protocol in private storage.
+The export button uses Android's document picker to save both files in a ZIP archive;
+no broad storage permission is needed. The dashboard offers the latest saved snapshot.
 Bundled S1–S6 include simulator pose Ground Truth, dataset metadata, a world map and
 landmarks; no independent reference image sequence is bundled.
 
@@ -307,7 +304,8 @@ scenario, geometry and reference definition. Save and append share a mutex; no p
 row is copied. A write/copy error appears in the dashboard.
 A stopped/completed session remains saveable. Starting another session discards its
 predecessor's temporary cache; saved exports remain. Session caches left by process
-death are ordinary evictable Android cache files. Use Device Explorer to retrieve exports.
+death are ordinary evictable Android cache files. Export the saved CSV and protocol as
+a ZIP through the Android document picker, or use Device Explorer for private copies.
 
 Telemetry separately shows native warp time, reference/evaluation/logging time,
 preview time and total callback work. These values exclude upstream decode/wait time,
