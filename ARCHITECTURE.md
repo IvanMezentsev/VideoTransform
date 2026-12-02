@@ -290,15 +290,18 @@ A source, scenario, geometry or comparison change starts a fresh experiment file
 Quality comparison defaults to OFF. Two mutually exclusive modes are available.
 Lanczos4 compares the output with the same input warped with Lanczos4 and identical
 geometry; it measures interpolation differences, not independent ground truth.
-For bundled videos, baseline compares with the corresponding undistorted scenario video.
-The decoder verifies frame IDs, presentation timestamps and dimensions. Before the session,
-scenario GT records are checked for matching source-frame hashes and timestamps; this
-validates pairing metadata, not the actual encoded MP4 contents. Reference frames are
-borrowed one at a time and do not enter the selector. The comparison uses the full frame,
-including borders, without extra alignment: orientation correction, lost pixels, compression
-and interpolation affect the result. For the baseline variant the input itself is the
-reference. The selected reference is recorded in the experiment protocol. With comparison
-off the quality fields remain empty.
+Baseline compares with the corresponding undistorted scenario video for bundled and
+network sources. The server validates paired source-frame metadata and serves baseline
+MP4 with dataset, scenario, variant, frame count and SHA-256 headers. The client checks
+these headers and the downloaded checksum, stores the file only for the active session,
+and removes it after the experiment. For network realtime, the reference decoder advances
+to each delivered frame ID and checks elapsed simulation time. Network input contains an
+additional JPEG compression step compared with baseline MP4. For bundled videos, GT
+records are checked for matching source hashes and timestamps; this verifies pairing
+metadata, not the actual encoded MP4 contents. Reference frames are borrowed one at a
+time and do not enter the selector. Full-frame metrics include borders and are affected by
+orientation correction, lost pixels, compression and interpolation. The selected
+reference is recorded in the protocol; comparison off leaves quality fields empty.
 
 Every frame is logged incrementally in an app-cache session CSV, avoiding an unbounded
 in-memory history. Save log snapshots all flushed rows under filesDir/experiments

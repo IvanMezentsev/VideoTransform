@@ -178,13 +178,15 @@ private fun ImageQualityPanel(state: DashboardState, onConfig: (DashboardConfig)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Порівнювати з вихідним кадром", modifier = Modifier.weight(1f))
             Switch(checked = config.compareBaseline,
-                enabled = !config.compareLanczos && config.source == SourceChoice.FILE && config.fileUri == null,
+                enabled = !config.compareLanczos && (config.source == SourceChoice.NETWORK || config.fileUri == null),
                 onCheckedChange = { onConfig(config.copy(compareBaseline = it)) },
                 modifier = Modifier.testTag("BaselineComparisonSwitch"))
         }
         if (config.compareLanczos || config.compareBaseline) {
             Text(if (config.compareLanczos)
                 "Порівняння з Lanczos4 для тієї самої геометрії; це не незалежний Ground Truth."
+            else if (config.source == SourceChoice.NETWORK)
+                "Порівняння з baseline із сервера. Мережевий кадр додатково стискається у JPEG; враховуються краї та зміна орієнтації."
             else "Порівняння з кадром baseline того самого сценарію. Оцінюється весь кадр, включно з краями; зміна орієнтації та стиснення можуть впливати на метрики.",
                 style = MaterialTheme.typography.bodySmall)
             val quality = state.frame?.record?.quality
@@ -197,8 +199,7 @@ private fun ImageQualityPanel(state: DashboardState, onConfig: (DashboardConfig)
                 Metric("NCC", number(quality?.ncc, 4))
             }
         } else {
-            Text(if (config.source == SourceChoice.NETWORK) "Порівняння з вихідним кадром доступне для вбудованих відео."
-                else "Розрахунок метрик якості вимкнено.", style = MaterialTheme.typography.bodySmall)
+            Text("Розрахунок метрик якості вимкнено.", style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -265,7 +266,7 @@ private fun SourceControls(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SourceChoice.entries.forEach { source ->
                 FilterChip(selected = config.source == source,
-                    onClick = { onConfig(config.copy(source = source, compareBaseline = if (source == SourceChoice.NETWORK) false else config.compareBaseline)) },
+                    onClick = { onConfig(config.copy(source = source)) },
                     label = { Text(if (source == SourceChoice.NETWORK) "Мережа" else "Вбудовані відео") },
                     modifier = Modifier.testTag("Source.${source.name}"))
             }

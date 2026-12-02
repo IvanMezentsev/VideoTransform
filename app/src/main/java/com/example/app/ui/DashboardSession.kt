@@ -15,6 +15,7 @@ import com.example.app.evaluation.FrameTimings
 import com.example.app.evaluation.ImageQualityMetrics
 import com.example.app.evaluation.GeometryEvaluator
 import com.example.app.evaluation.PerformanceMonitor
+import com.example.app.evaluation.QualityReference
 import com.example.app.model.VideoFrame
 import com.example.app.model.PoseEvaluation
 import com.example.app.processing.AdaptiveProcessingPipeline
@@ -53,6 +54,7 @@ import java.io.IOException
 import java.util.UUID
 import kotlin.math.max
 import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 
 /** A single source session, with immutable geometry and experiment protocol. */
 class DashboardSession(
@@ -71,10 +73,12 @@ class DashboardSession(
 
     suspend fun run(onFrame: (DashboardFrame) -> Unit) = withContext(Dispatchers.IO) {
         require(!(config.compareLanczos && config.compareBaseline)) { "Оберіть лише один спосіб порівняння" }
-        require(!config.compareBaseline || config.videoSource() is VideoSource.Asset) {
-            "Порівняння з вихідним кадром доступне лише для вбудованих відео"
+        val source = config.videoSource()
+        require(!config.compareBaseline || source is VideoSource.Asset || source is VideoSource.HttpMjpeg) {
+            "Порівняння з вихідним кадром доступне для вбудованих і мережевих сценаріїв"
         }
-        if (config.compareBaseline) BaselineFrameReader.validatePair(appContext, config.scenario, config.variant)
+        if (config.compareBaseline && source is VideoSource.Asset)
+            BaselineFrameReader.validatePair(appContext, config.scenario, config.variant)
         if (!directory.mkdirs() && !directory.isDirectory) throw IOException("Cannot create experiment cache")
         protocolFile.writeText(JSONObject().apply {
             put("source", config.videoSource().toString())
@@ -90,11 +94,14 @@ class DashboardSession(
             put("perspective_strength", config.perspective)
             put("reference", when {
                 config.compareLanczos -> "LANCZOS4_SAME_GEOMETRY_BASELINE_NOT_GROUND_TRUTH"
+                config.compareBaseline && source is VideoSource.HttpMjpeg -> "NETWORK_UNDISTORTED_BASELINE_SAME_DATASET_SCENARIO_AND_FRAME_ID"
                 config.compareBaseline -> "BUNDLED_UNDISTORTED_BASELINE_SAME_SCENARIO_AND_FRAME_ID"
                 else -> "NONE"
             })
             if (config.compareBaseline) {
-                put("baseline_comparison", "FULL_FRAME_INCLUDING_BORDERS; SAME_FRAME_ID_AND_PRESENTATION_TIME; BOTH_MP4_LOSSY; NO_GT_MATRIX_USED_FOR_ALIGNMENT; ORIENTATION_MODE_MAY_CHANGE_COORDINATE_FRAME")
+                put("baseline_comparison", if (source is VideoSource.HttpMjpeg)
+                    "FULL_FRAME_INCLUDING_BORDERS; SAME_FRAME_ID_AND_SIMULATION_ELAPSED_TIME; INPUT_MP4_THEN_JPEG_AND_REFERENCE_MP4; NO_GT_MATRIX_USED_FOR_ALIGNMENT; ORIENTATION_MODE_MAY_CHANGE_COORDINATE_FRAME"
+                else "FULL_FRAME_INCLUDING_BORDERS; SAME_FRAME_ID_AND_PRESENTATION_TIME; BOTH_MP4_LOSSY; NO_GT_MATRIX_USED_FOR_ALIGNMENT; ORIENTATION_MODE_MAY_CHANGE_COORDINATE_FRAME")
                 put("baseline_video", "${config.scenario.name.lowercase()}_baseline_video.mp4")
             }
             put("quality", "8-bit grayscale; global SSIM; centered NCC")
@@ -123,11 +130,16 @@ class DashboardSession(
         var count = 0L
         var cpuLoad = 0.0
         var localizer: MapLocalizer? = null
+        val networkBaselineFile = File(directory, "network-baseline.mp4")
         try {
             val dataset = when (val source = config.videoSource()) {
                 is VideoSource.Asset -> SimulatorDataset.load(appContext, config.scenario, config.variant)
                 is VideoSource.HttpMjpeg -> NetworkDatasetClient().load(source, config.scenario, config.variant)
                 else -> null
+            }
+            if (config.compareBaseline && source is VideoSource.HttpMjpeg) {
+                NetworkDatasetClient().downloadBaseline(source, config.scenario, config.variant,
+                    requireNotNull(dataset), networkBaselineFile)
             }
             val orientationIntegrator = if (dataset != null && config.orientationMode == OrientationMode.INTEGRATED_ANGULAR_VELOCITY)
                 AngularVelocityIntegrator(dataset.initialPose.theta) else null
@@ -137,8 +149,13 @@ class DashboardSession(
             var firstPresentationUs: Long? = null
             repository.select(config.videoSource())
             coroutineScope {
-                val baselineReader = if (config.compareBaseline && config.variant != SimulatorVariant.BASELINE)
-                    BaselineFrameReader(this, appContext, config.scenario) else null
+                val baselineSource = when {
+                    !config.compareBaseline -> null
+                    source is VideoSource.HttpMjpeg -> VideoSource.LocalFile(networkBaselineFile.absolutePath, realtime = false)
+                    config.variant != SimulatorVariant.BASELINE -> VideoSource.Asset("${config.scenario.name.lowercase()}_baseline_video.mp4", realtime = false)
+                    else -> null
+                }
+                val baselineReader = baselineSource?.let { BaselineFrameReader(this, appContext, config.scenario, it) }
                 val receiver = launch {
                     repository.collectFrames { input ->
                         val frameStarted = System.nanoTime()
@@ -243,7 +260,11 @@ class DashboardSession(
                                     }
                                     PoseEvaluation.calculate(truth, estimate, dataset.metersPerPixel)
                                 } else null
-                                val baselineFrame = if (config.compareBaseline) baselineReader?.frameFor(input) ?: input else null
+                                val referenceElapsedUs = if (config.compareBaseline && source is VideoSource.HttpMjpeg) {
+                                    val first = requireNotNull(dataset?.truthFor(0))
+                                    ((requireNotNull(truth).timestampSeconds - first.timestampSeconds) * 1_000_000.0).roundToLong()
+                                } else null
+                                val baselineFrame = if (config.compareBaseline) baselineReader?.frameFor(input, referenceElapsedUs) ?: input else null
                                 try {
                                 val referenceStarted = System.nanoTime()
                                 val referencePixels = if (config.compareBaseline) {
@@ -288,7 +309,12 @@ class DashboardSession(
                                                 lanczosReferenceMs = referenceMs,
                                                 previewMs = previewMs
                                             ),
-                                            callbackStartedNs = frameStarted
+                                            callbackStartedNs = frameStarted,
+                                            qualityReference = when {
+                                                config.compareLanczos -> QualityReference.LANCZOS4
+                                                config.compareBaseline -> QualityReference.UNDISTORTED_BASELINE
+                                                else -> QualityReference.NONE
+                                            }
                                         )
                                 }
                                 val evaluationMs = (System.nanoTime() - evaluationStarted) / 1_000_000.0 - previewMs
@@ -327,7 +353,7 @@ class DashboardSession(
             changes.close()
             buffers.close()
             withContext(NonCancellable) {
-                recorder.close()
+                try { recorder.close() } finally { networkBaselineFile.delete() }
             }
         }
     }

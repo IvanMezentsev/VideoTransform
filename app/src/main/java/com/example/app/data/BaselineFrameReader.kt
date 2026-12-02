@@ -20,16 +20,24 @@ import kotlin.math.abs
 class BaselineFrameReader(
     scope: CoroutineScope,
     context: Context,
-    scenario: ExperimentScenario
+    scenario: ExperimentScenario,
+    referenceSource: VideoSource = VideoSource.Asset("${scenario.name.lowercase()}_baseline_video.mp4", realtime = false)
 ) {
     private val frames = Channel<VideoFrame>(Channel.RENDEZVOUS)
     private val released = Channel<Unit>(1)
+    private val requests = Channel<Long>(1)
+    @Volatile private var firstReferenceTimestampUs: Long? = null
     private val producer = scope.launch {
         try {
-            val path = "${scenario.name.lowercase()}_baseline_video.mp4"
-            LocalFrameSource(context).read(VideoSource.Asset(path, realtime = false)) { frame ->
+            var targetFrameId = requests.receive()
+            LocalFrameSource(context).readSelected(
+                referenceSource,
+                shouldDeliver = { it >= targetFrameId },
+                onFirstTimestamp = { firstReferenceTimestampUs = it }
+            ) { frame ->
                 frames.send(frame)
                 released.receive()
+                targetFrameId = requests.receive()
             }
             frames.close()
         } catch (cancelled: CancellationException) {
@@ -37,21 +45,28 @@ class BaselineFrameReader(
             throw cancelled
         } catch (error: Exception) {
             frames.close(error)
+        } finally {
+            requests.close()
         }
     }
 
-    suspend fun frameFor(input: VideoFrame): VideoFrame {
-        val result = frames.receiveCatching()
-        val frame = result.getOrNull()
-            ?: throw IOException("Не вдалося отримати еталонний кадр ${input.metadata.frameId}",
-                result.exceptionOrNull())
-        if (frame.metadata.frameId != input.metadata.frameId ||
-            abs(frame.metadata.timestampUs - input.metadata.timestampUs) > 5_000 ||
-            frame.pixels.size() != input.pixels.size() ||
-            frame.pixels.type() != input.pixels.type()) {
-            throw IOException("Еталонний кадр не синхронізований із кадром ${input.metadata.frameId}")
+    suspend fun frameFor(input: VideoFrame, expectedElapsedUs: Long? = null): VideoFrame {
+        requests.send(input.metadata.frameId)
+        run {
+            val result = frames.receiveCatching()
+            val frame = result.getOrNull()
+                ?: throw IOException("Не вдалося отримати еталонний кадр ${input.metadata.frameId}",
+                    result.exceptionOrNull())
+            val actualTime = if (expectedElapsedUs == null) frame.metadata.timestampUs
+                else frame.metadata.timestampUs - requireNotNull(firstReferenceTimestampUs)
+            val expectedTime = expectedElapsedUs ?: input.metadata.timestampUs
+            if (frame.metadata.frameId != input.metadata.frameId || abs(actualTime - expectedTime) > 5_000 ||
+                frame.pixels.cols() != input.pixels.cols() || frame.pixels.rows() != input.pixels.rows() ||
+                frame.pixels.type() != input.pixels.type()) {
+                throw IOException("Еталонний кадр не синхронізований із кадром ${input.metadata.frameId}")
+            }
+            return frame
         }
-        return frame
     }
 
     fun releaseFrame() {
@@ -62,6 +77,7 @@ class BaselineFrameReader(
         producer.cancelAndJoin()
         frames.cancel()
         released.cancel()
+        requests.cancel()
     }
 
     companion object {

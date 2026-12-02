@@ -15,7 +15,15 @@ import java.io.File
 class LocalFrameSource(context: Context) : FrameSource {
     private val appContext = context.applicationContext
 
-    override suspend fun read(source: VideoSource, onFrame: suspend (VideoFrame) -> Unit) {
+    override suspend fun read(source: VideoSource, onFrame: suspend (VideoFrame) -> Unit) =
+        readSelected(source, { true }, {}, onFrame)
+
+    internal suspend fun readSelected(
+        source: VideoSource,
+        shouldDeliver: (Long) -> Boolean,
+        onFirstTimestamp: (Long) -> Unit,
+        onFrame: suspend (VideoFrame) -> Unit
+    ) {
         require(source is VideoSource.Asset || source is VideoSource.LocalFile || source is VideoSource.Document)
         withContext(Dispatchers.IO) {
             check(OpenCvRuntime.isReady) { "OpenCV is unavailable" }
@@ -58,7 +66,7 @@ class LocalFrameSource(context: Context) : FrameSource {
                     is VideoSource.Document -> source.realtime
                     else -> false
                 }
-                SequentialVideoDecoder().read(extractor, realtime, onFrame)
+                SequentialVideoDecoder().read(extractor, realtime, shouldDeliver, onFirstTimestamp, onFrame)
             } finally {
                 try { extractor.release() } finally { temporary?.delete() }
             }

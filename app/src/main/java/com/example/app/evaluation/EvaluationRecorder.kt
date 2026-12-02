@@ -46,7 +46,8 @@ class EvaluationRecorder(
         orientationReferenceRadians: Double? = null,
         orientationErrorDegrees: Double? = null,
         timings: FrameTimings = FrameTimings(),
-        callbackStartedNs: Long? = null
+        callbackStartedNs: Long? = null,
+        qualityReference: QualityReference = QualityReference.NONE
     ): ExperimentRecord = mutex.withLock {
         check(!closed) { "Evaluation recorder is closed" }
         if (!started) {
@@ -70,7 +71,8 @@ class EvaluationRecorder(
             metadata.timestampUs, metadata.frameId, scenario,
             processed.decision.transform, processed.decision.interpolation,
             processed.processingTimeMs, quality, resources, reference?.metadata?.frameId, poseEvaluation, processed.decision, groundTruthDistortion, geometryEvaluation,
-            orientationMode, orientationStatus, orientationReferenceRadians, orientationErrorDegrees, metadata.network, measuredTimings
+            orientationMode, orientationStatus, orientationReferenceRadians, orientationErrorDegrees, metadata.network, measuredTimings,
+            qualityReference
         ).also { logger.append(it) }
     }
 }

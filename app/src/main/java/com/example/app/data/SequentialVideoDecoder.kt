@@ -20,7 +20,13 @@ import java.io.IOException
 
 /** IO-only sequential decoder. Callback borrows pixels until return; no decoded-frame queue. */
 internal class SequentialVideoDecoder {
-    suspend fun read(extractor: MediaExtractor, realtime: Boolean, onFrame: suspend (VideoFrame) -> Unit) {
+    suspend fun read(
+        extractor: MediaExtractor,
+        realtime: Boolean,
+        shouldDeliver: (Long) -> Boolean,
+        onFirstTimestamp: (Long) -> Unit,
+        onFrame: suspend (VideoFrame) -> Unit
+    ) {
         val track = (0 until extractor.trackCount).firstOrNull {
             extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true
         } ?: throw IOException("No video track")
@@ -42,6 +48,7 @@ internal class SequentialVideoDecoder {
             var frameId = 0L
             var originNs = 0L
             var firstPts: Long? = null
+            var firstDecodedTimestampReported = false
             while (!outputEnded) {
                 currentCoroutineContext().ensureActive()
                 if (!inputEnded) {
@@ -63,6 +70,12 @@ internal class SequentialVideoDecoder {
                 if (output >= 0) {
                     try {
                         if (info.size > 0 && info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0) {
+                            val currentFrameId = frameId++
+                            if (!firstDecodedTimestampReported) {
+                                onFirstTimestamp(info.presentationTimeUs)
+                                firstDecodedTimestampReported = true
+                            }
+                            if (shouldDeliver(currentFrameId)) {
                             val conversionStarted = System.nanoTime()
                             val pixels = (codec.getOutputImage(output)
                                 ?: throw IOException("Decoder does not expose YUV output images")).use {
@@ -79,7 +92,8 @@ internal class SequentialVideoDecoder {
                                 if (remainingUs > 0) delay((remainingUs + 999) / 1000)
                             }
                             currentCoroutineContext().ensureActive()
-                            onFrame(VideoFrame(pixels, FrameMetadata(frameId++, info.presentationTimeUs, sourceConversionMs = conversionMs)))
+                            onFrame(VideoFrame(pixels, FrameMetadata(currentFrameId, info.presentationTimeUs, sourceConversionMs = conversionMs)))
+                            }
                         }
                         outputEnded = info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
                     } finally { codec.releaseOutputBuffer(output, false) }
