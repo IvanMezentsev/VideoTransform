@@ -171,12 +171,21 @@ private fun ImageQualityPanel(state: DashboardState, onConfig: (DashboardConfig)
     Panel("Метрики якості зображення") {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Порівнювати з Lanczos4", modifier = Modifier.weight(1f))
-            Switch(checked = config.compareLanczos,
+            Switch(checked = config.compareLanczos, enabled = !config.compareBaseline,
                 onCheckedChange = { onConfig(config.copy(compareLanczos = it)) },
                 modifier = Modifier.testTag("QualityComparisonSwitch"))
         }
-        if (config.compareLanczos) {
-            Text("Порівняння з Lanczos4 для тієї самої геометрії; це не незалежний Ground Truth.",
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Порівнювати з вихідним кадром", modifier = Modifier.weight(1f))
+            Switch(checked = config.compareBaseline,
+                enabled = !config.compareLanczos && config.source == SourceChoice.FILE && config.fileUri == null,
+                onCheckedChange = { onConfig(config.copy(compareBaseline = it)) },
+                modifier = Modifier.testTag("BaselineComparisonSwitch"))
+        }
+        if (config.compareLanczos || config.compareBaseline) {
+            Text(if (config.compareLanczos)
+                "Порівняння з Lanczos4 для тієї самої геометрії; це не незалежний Ground Truth."
+            else "Порівняння з кадром baseline того самого сценарію. Оцінюється весь кадр, включно з краями; зміна орієнтації та стиснення можуть впливати на метрики.",
                 style = MaterialTheme.typography.bodySmall)
             val quality = state.frame?.record?.quality
             FlowRow(horizontalArrangement = Arrangement.spacedBy(24.dp),
@@ -188,7 +197,8 @@ private fun ImageQualityPanel(state: DashboardState, onConfig: (DashboardConfig)
                 Metric("NCC", number(quality?.ncc, 4))
             }
         } else {
-            Text("Розрахунок метрик якості вимкнено.", style = MaterialTheme.typography.bodySmall)
+            Text(if (config.source == SourceChoice.NETWORK) "Порівняння з вихідним кадром доступне для вбудованих відео."
+                else "Розрахунок метрик якості вимкнено.", style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -255,7 +265,7 @@ private fun SourceControls(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SourceChoice.entries.forEach { source ->
                 FilterChip(selected = config.source == source,
-                    onClick = { onConfig(config.copy(source = source)) },
+                    onClick = { onConfig(config.copy(source = source, compareBaseline = if (source == SourceChoice.NETWORK) false else config.compareBaseline)) },
                     label = { Text(if (source == SourceChoice.NETWORK) "Мережа" else "Вбудовані відео") },
                     modifier = Modifier.testTag("Source.${source.name}"))
             }

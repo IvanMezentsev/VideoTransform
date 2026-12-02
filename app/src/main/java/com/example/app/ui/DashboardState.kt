@@ -25,6 +25,7 @@ data class DashboardConfig(
     val perspective: Float = 0.08f,
     val orientationMode: OrientationMode = OrientationMode.VISUAL,
     val compareLanczos: Boolean = false,
+    val compareBaseline: Boolean = false,
     val localizationEnabled: Boolean = true
 ) {
     val demoAsset: String get() = "${scenario.name.lowercase()}_${variant.assetName}_video.mp4"

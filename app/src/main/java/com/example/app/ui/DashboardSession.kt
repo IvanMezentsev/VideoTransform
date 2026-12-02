@@ -3,6 +3,8 @@ package com.example.app.ui
 import android.content.Context
 import android.graphics.Bitmap
 import com.example.app.data.ReceptionStatus
+import com.example.app.data.BaselineFrameReader
+import com.example.app.data.SimulatorVariant
 import com.example.app.data.SimulatorDataset
 import com.example.app.data.NetworkDatasetClient
 import com.example.app.data.VideoSource
@@ -68,6 +70,11 @@ class DashboardSession(
     private val referenceProcessor = GeometricProcessor()
 
     suspend fun run(onFrame: (DashboardFrame) -> Unit) = withContext(Dispatchers.IO) {
+        require(!(config.compareLanczos && config.compareBaseline)) { "Оберіть лише один спосіб порівняння" }
+        require(!config.compareBaseline || config.videoSource() is VideoSource.Asset) {
+            "Порівняння з вихідним кадром доступне лише для вбудованих відео"
+        }
+        if (config.compareBaseline) BaselineFrameReader.validatePair(appContext, config.scenario, config.variant)
         if (!directory.mkdirs() && !directory.isDirectory) throw IOException("Cannot create experiment cache")
         protocolFile.writeText(JSONObject().apply {
             put("source", config.videoSource().toString())
@@ -81,7 +88,15 @@ class DashboardSession(
             put("affine_translation_y_fraction", config.translationY)
             put("geometry_policy", "AFFINE: centered rotation and scale, then translation; PERSPECTIVE: independent identity with projective coefficient")
             put("perspective_strength", config.perspective)
-            put("reference", if (config.compareLanczos) "LANCZOS4_SAME_GEOMETRY_BASELINE_NOT_GROUND_TRUTH" else "NONE")
+            put("reference", when {
+                config.compareLanczos -> "LANCZOS4_SAME_GEOMETRY_BASELINE_NOT_GROUND_TRUTH"
+                config.compareBaseline -> "BUNDLED_UNDISTORTED_BASELINE_SAME_SCENARIO_AND_FRAME_ID"
+                else -> "NONE"
+            })
+            if (config.compareBaseline) {
+                put("baseline_comparison", "FULL_FRAME_INCLUDING_BORDERS; SAME_FRAME_ID_AND_PRESENTATION_TIME; BOTH_MP4_LOSSY; NO_GT_MATRIX_USED_FOR_ALIGNMENT; ORIENTATION_MODE_MAY_CHANGE_COORDINATE_FRAME")
+                put("baseline_video", "${config.scenario.name.lowercase()}_baseline_video.mp4")
+            }
             put("quality", "8-bit grayscale; global SSIM; centered NCC")
             put("timing_semantics", "Milliseconds; source_conversion is JPEG decode or YUV-to-BGR conversion, excluding asynchronous MediaCodec decode; geometry_observation includes its map matching; localization_work excludes reused observation; Lanczos is zero when output reused; callback_before_log excludes source conversion, CSV write and UI publication; blank means stage not run")
             put("resource_sample_period_ms", 1000)
@@ -122,6 +137,8 @@ class DashboardSession(
             var firstPresentationUs: Long? = null
             repository.select(config.videoSource())
             coroutineScope {
+                val baselineReader = if (config.compareBaseline && config.variant != SimulatorVariant.BASELINE)
+                    BaselineFrameReader(this, appContext, config.scenario) else null
                 val receiver = launch {
                     repository.collectFrames { input ->
                         val frameStarted = System.nanoTime()
@@ -226,8 +243,12 @@ class DashboardSession(
                                     }
                                     PoseEvaluation.calculate(truth, estimate, dataset.metersPerPixel)
                                 } else null
+                                val baselineFrame = if (config.compareBaseline) baselineReader?.frameFor(input) ?: input else null
+                                try {
                                 val referenceStarted = System.nanoTime()
-                                val referencePixels = if (config.compareLanczos &&
+                                val referencePixels = if (config.compareBaseline) {
+                                    requireNotNull(baselineFrame).pixels
+                                } else if (config.compareLanczos &&
                                     processed.decision.interpolation == Interpolation.LANCZOS4) {
                                     processed.pixels
                                 } else if (config.compareLanczos) {
@@ -248,7 +269,7 @@ class DashboardSession(
                                 val record = outputLock.withLock {
                                         recorder.record(
                                             input.metadata, config.scenario, processed,
-                                            referencePixels?.let { VideoFrame(it, input.metadata) }, poseEvaluation,
+                                            if (baselineFrame != null) baselineFrame else referencePixels?.let { VideoFrame(it, input.metadata) }, poseEvaluation,
                                             groundTruthDistortion = truth?.distortionType,
                                             geometryEvaluation = geometryEvaluation,
                                             orientationMode = config.orientationMode.name,
@@ -281,6 +302,9 @@ class DashboardSession(
                                 } finally {
                                     if (!published) bitmap.recycle()
                                 }
+                                } finally {
+                                    if (baselineFrame != null && baselineReader != null) baselineReader.releaseFrame()
+                                }
                             }
                     }
                 }
@@ -295,6 +319,7 @@ class DashboardSession(
                 } finally {
                     receiver.cancelAndJoin()
                     terminal.cancel()
+                    baselineReader?.close()
                 }
             }
         } finally {

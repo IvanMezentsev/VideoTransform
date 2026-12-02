@@ -287,15 +287,18 @@ black. Geometry parameters are included in the exported protocol. Releasing a ge
 slider commits it and starts a new session; algorithm controls can change live.
 A source, scenario, geometry or comparison change starts a fresh experiment file.
 
-Comparison defaults to OFF to avoid a second expensive warp and quality work in live
-playback. Enable the comparison switch for image-quality experiments. Because independent
-reference images are not present, the enabled comparison is explicitly
-LANCZOS4_SAME_GEOMETRY_BASELINE_NOT_GROUND_TRUTH: render the same source using the
-selected geometry with Lanczos4 and compare interpolation output to it.
-This reference and its protocol are labeled in the UI and exported metadata.
-Lanczos4 selected against that baseline correctly produces MSE=0 and PSNR=Infinity.
-Disabling comparison leaves all quality fields empty. This is not a geometric accuracy
-benchmark; independent aligned reference frames can still be supplied to EvaluationRecorder.
+Quality comparison defaults to OFF. Two mutually exclusive modes are available.
+Lanczos4 compares the output with the same input warped with Lanczos4 and identical
+geometry; it measures interpolation differences, not independent ground truth.
+For bundled videos, baseline compares with the corresponding undistorted scenario video.
+The decoder verifies frame IDs, presentation timestamps and dimensions. Before the session,
+scenario GT records are checked for matching source-frame hashes and timestamps; this
+validates pairing metadata, not the actual encoded MP4 contents. Reference frames are
+borrowed one at a time and do not enter the selector. The comparison uses the full frame,
+including borders, without extra alignment: orientation correction, lost pixels, compression
+and interpolation affect the result. For the baseline variant the input itself is the
+reference. The selected reference is recorded in the experiment protocol. With comparison
+off the quality fields remain empty.
 
 Every frame is logged incrementally in an app-cache session CSV, avoiding an unbounded
 in-memory history. Save log snapshots all flushed rows under filesDir/experiments
